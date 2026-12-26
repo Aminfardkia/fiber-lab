@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHG-110NW</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Times New Roman",Times,serif;background:#fff;color:#000;font-size:15px}
+/* ===== training banner (Persian) ===== */
+#trainbar{direction:rtl;font-family:Tahoma,Arial,sans-serif;background:#fff8e1;border-bottom:1px solid #e0c060;color:#5a4500;font-size:12.5px;padding:6px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#trainbar b{color:#8a6d00}
+#trainbar button{font-family:Tahoma,sans-serif;font-size:11px;background:#fff;border:1px solid #c9b060;border-radius:3px;padding:2px 8px;cursor:pointer;color:#5a4500}
+/* ===== top header ===== */
+#topbar{background:#153e68;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.logo{font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:26px;letter-spacing:1px;display:flex;align-items:center;user-select:none}
+.logo .s{color:#2e9bd6}
+.logo .rest{color:#e8eef4}
+.logo .tri{color:#f08a24;font-size:18px;margin:0 1px}
+.logo small{font-size:10px;color:#9fb6cc;font-weight:normal;margin-left:8px;letter-spacing:0}
+#logoutBtn{background:#fff;border:1px solid #000;color:#000;font-family:Arial,sans-serif;font-size:12px;padding:3px 10px;cursor:pointer}
+#logoutBtn:hover{background:#eee}
+/* ===== nav tabs ===== */
+#nav{background:#153e68;display:flex;flex-wrap:wrap;border-bottom:2px solid #0d2c4c;padding:0 6px}
+.tab{font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:13px;color:#daa520;padding:9px 16px;cursor:pointer;border:none;background:transparent;white-space:nowrap}
+.tab:hover{color:#ffc04d}
+.tab.active{background:#fff;color:#ff4500;border-top:2px solid #fff}
+/* ===== layout ===== */
+#wrap{display:flex;min-height:calc(100vh - 140px)}
+#side{width:200px;min-width:200px;background:#ebebeb;border-right:1px solid #ccc;padding-top:8px}
+.sitem{display:block;padding:8px 14px;color:#000;font-size:15px;cursor:pointer;border-left:3px solid transparent}
+.sitem:hover{background:#ddd}
+.sitem.active{background:#d6e4f0;border-left:3px solid #153e68;font-weight:bold}
+#content{flex:1;padding:18px 34px;overflow-x:auto}
+h1.ptitle{color:#0000cd;font-size:26px;font-weight:bold;margin:0 0 6px}
+.pdesc{margin:0 0 8px;font-size:14px}
+hr.sep{border:0;border-top:1px solid #999;margin:8px 0 18px}
+/* ===== forms ===== */
+.frow{display:flex;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.flabel{width:210px;min-width:210px;font-weight:bold;font-size:14px}
+.flabel.wide{width:260px;min-width:260px}
+input[type=text],input[type=password],input[type=number],select{font-family:"Times New Roman",serif;font-size:14px;padding:3px 5px;border:1px solid #7f7f7f;background:#fff}
+input[type=text],input[type=password]{width:230px}
+input.short{width:90px}
+input.mid{width:150px}
+select{min-width:160px}
+input[type=checkbox],input[type=radio]{margin:0 4px 0 0;vertical-align:middle}
+.radios label,.checks label{margin-right:14px;font-weight:normal;font-size:14px}
+.subhead{font-weight:bold;font-size:15px;margin:14px 0 8px;color:#000}
+.btn{font-family:"Times New Roman",serif;font-size:14px;background:#e1e1e1;border:1px solid #adadad;border-radius:3px;padding:4px 12px;cursor:pointer;margin-right:6px}
+.btn:hover{background:#d4d4d4}
+.btnrow{margin-top:14px}
+.note{font-size:13px;color:#444;margin:6px 0}
+/* ===== tables ===== */
+table.gt{border-collapse:collapse;width:100%;max-width:860px;margin-bottom:18px;font-size:14px}
+table.gt th.sec{background:#008000;color:#fff;text-align:left;padding:5px 8px;font-weight:bold;font-size:14px}
+table.gt th.sub{background:#808080;color:#fff;text-align:center;padding:4px 6px;font-weight:bold;font-size:13px}
+table.gt td{padding:4px 8px;border:1px solid #cfcfcf}
+table.gt tr:nth-child(even) td{background:#d9d9d9}
+table.gt tr:nth-child(odd) td{background:#fff}
+table.gt td.k{font-weight:bold;width:230px}
+table.gt th.col{background:#008000;color:#fff;text-align:left;padding:5px 8px;font-size:13px}
+/* ===== login ===== */
+#login{max-width:430px;margin:60px auto;border:1px solid #b9c6d2;padding:0 0 22px}
+#login .lhead{background:#153e68;color:#fff;padding:12px 18px;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;display:flex;align-items:center;gap:10px}
+#login .lbody{padding:20px 26px}
+#login .lrow{display:flex;align-items:center;margin-bottom:12px}
+#login .lrow label{width:110px;font-weight:bold}
+#login .lrow input{width:200px}
+#login .hint{font-size:12.5px;color:#555;margin-top:10px;line-height:1.7}
+#login .err{color:#c00;font-size:13px;margin-top:8px;min-height:18px}
+.urlbar{font-family:Arial,sans-serif;font-size:12px;color:#333;background:#f3f3f3;border:1px solid #ccc;border-radius:3px;padding:5px 9px;margin:0 auto 14px;max-width:430px;display:flex;align-items:center;gap:8px}
+.urlbar .lock{color:#0a0}
+/* ===== misc ===== */
+#toast{position:fixed;bottom:54px;left:50%;transform:translateX(-50%);background:#153e68;color:#fff;font-family:Tahoma,sans-serif;font-size:13px;padding:9px 18px;border-radius:4px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;direction:rtl}
+#toast.show{opacity:1}
+.pingout{font-family:"Courier New",monospace;font-size:13px;background:#000;color:#0f0;padding:12px;white-space:pre-wrap;max-width:640px;margin-top:12px;min-height:40px}
+.led{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:middle;background:#bbb}
+.led.on{background:#2ecc40}.led.blink{background:#2ecc40;animation:bl 1s infinite}.led.red{background:#e74c3c}
+@keyframes bl{50%{opacity:.25}}
+#footer{direction:ltr;text-align:center;font-family:Arial,sans-serif;font-size:12px;color:#7a8aa0;padding:14px;border-top:1px solid #e3e3e3;background:#fafafa}
+#footer b{color:#153e68;letter-spacing:1px}
+.hidden{display:none!important}
+@media(max-width:760px){#wrap{flex-direction:column}#side{width:100%;min-width:0;display:flex;flex-wrap:wrap;border-right:none;border-bottom:1px solid #ccc}.sitem{border-left:none;border-bottom:3px solid transparent;padding:7px 10px;font-size:13px}.sitem.active{border-left:none;border-bottom:3px solid #153e68}#content{padding:14px}.flabel,.flabel.wide{width:100%;min-width:0;margin-bottom:3px}}
+</style>
+</head>
+<body>
+<div id="trainbar">
+  <span><b>شبیه‌ساز آموزشی ONT شاتل SHG-110NW</b> — رابط دقیقاً مطابق کنسول واقعی دستگاه است (انگلیسی). این یک محیط تمرینی است و تغییری روی مودم واقعی اعمال نمی‌کند. ورود: <b>admin/admin</b> یا <b>telecomadmin</b> + ۶ رقم آخر MAC.</span>
+  <button onclick="document.getElementById('trainbar').style.display='none'">بستن</button>
+</div>
+
+<!-- LOGIN -->
+<div id="loginView">
+  <div class="urlbar"><span class="lock">&#128274;</span> http://192.168.254.1</div>
+  <div id="login">
+    <div class="lhead"><span class="logo" style="font-size:20px"><span class="s">S</span><span class="rest">H</span><span class="tri">&#9650;</span><span class="rest">TEL</span></span> GPON ONT</div>
+    <div class="lbody">
+      <div class="lrow"><label>Username:</label><input type="text" id="lu" value="admin"></div>
+      <div class="lrow"><label>Password:</label><input type="password" id="lp" value="admin"></div>
+      <div class="btnrow"><button class="btn" id="loginBtn">Login</button></div>
+      <div class="err" id="lerr"></div>
+      <div class="hint">
+        Username / Password روی برچسب زیر دستگاه درج شده است.<br>
+        &bull; حالت عادی: <b>admin / admin</b><br>
+        &bull; دسترسی کامل (superadmin): <b>telecomadmin</b> / شش کاراکتر آخر MAC<br>
+        نکته: امکان لاگین همزمان از دو سیستم وجود ندارد.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" class="hidden">
+  <div id="topbar">
+    <span class="logo"><span class="s">S</span><span class="rest">H</span><span class="tri">&#9650;</span><span class="rest">TEL</span><small>SHG-110NW</small></span>
+    <button id="logoutBtn">Logout</button>
+  </div>
+  <div id="nav"></div>
+  <div id="wrap">
+    <div id="side"></div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<div id="footer">powered by <b>FARDKIA</b></div>
+<div id="toast"></div>
+<script>/* ================= SHG-110NW faithful simulator ================= */
+var SKEY='shg110nw_cfg';
+var S=load();
+function load(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}}
+function save(){localStorage.setItem(SKEY,JSON.stringify(S))}
+function g(k,d){return (k in S)?S[k]:d}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2200)}
+
+var ACCESS='admin';
+var MAC='00E04C360171';
+var GPON_SN='XPON36017180';
+var FW='V1.2.9-240708';
+
+/* ---------- navigation structure (verbatim from device) ---------- */
+var NAV={
+ 'Status':['Device','IPv6','PON','ARP Table','TR69 Status'],
+ 'WAN':['PON WAN'],
+ 'LAN':['LAN','VLAN Binding'],
+ 'Firewall':['IP/Port Filtering','MAC Filtering','ACL'],
+ 'Advance':['Port Forwarding','DMZ','Routing','RIP','Dynamic DNS','ALG','Time Zone','TR-069'],
+ 'IPv6':['IPv6 Routing','DHCPv6'],
+ 'Diagnostics':['Ping'],
+ 'VPN':['VPN'],
+ 'Admin':['GPON Settings','Multicast Vlan','OMCIInfo','Loop Detection','Bridging','Reboot','Reboot Timer','Backup/Restore','Password','Upgrade'],
+ 'Statistics':['Statistics']
+};
+var NAV_ADMIN=['Status','WAN','LAN','Firewall','Advance','Diagnostics','Admin','Statistics'];
+var ADMIN_BASIC=['GPON Settings','OMCIInfo','Loop Detection','Reboot','Reboot Timer','LanguageSettings','Password'];
+var curTab='Status',curSide='Device';
+
+function tabs(){return ACCESS==='telecomadmin'?Object.keys(NAV):NAV_ADMIN}
+function sideItems(t){if(t==='Admin'&&ACCESS!=='telecomadmin')return ADMIN_BASIC;return NAV[t]||[]}
+
+/* ---------- form helpers ---------- */
+function row(label,inner,wide){return '<div class="frow"><div class="flabel'+(wide?' wide':'')+'">'+label+'</div><div>'+inner+'</div></div>'}
+function txt(k,v,cls){return '<input type="text" class="'+(cls||'')+'" data-k="'+k+'" value="'+esc(g(k,v))+'">'}
+function pass(k,v){return '<input type="password" data-k="'+k+'" value="'+esc(g(k,v))+'">'}
+function sel(k,v,opts){var h='<select data-k="'+k+'">';opts.forEach(function(o){h+='<option'+(g(k,v)===o?' selected':'')+'>'+esc(o)+'</option>'});return h+'</select>'}
+function radio(k,v,opts){var h='<span class="radios">';opts.forEach(function(o){h+='<label><input type="radio" name="'+k+'" data-k="'+k+'" value="'+esc(o)+'"'+(g(k,v)===o?' checked':'')+'>'+esc(o)+'</label>'});return h+'</span>'}
+function chk(k,v){return '<input type="checkbox" data-k="'+k+'"'+(g(k,v)?' checked':'')+'>'}
+function stat(v){return '<span>'+esc(v)+'</span>'}
+function btns(arr){var h='<div class="btnrow">';arr.forEach(function(b){h+='<button class="btn" data-act="'+b.act+'">'+esc(b.label)+'</button>'});return h+'</div>'}
+function collect(){document.querySelectorAll('#content [data-k]').forEach(function(el){var k=el.getAttribute('data-k');if(el.type==='checkbox')S[k]=el.checked;else if(el.type==='radio'){if(el.checked)S[k]=el.value}else S[k]=el.value});save()}
+
+/* ---------- page builders ---------- */
+function P(title,desc,body){return '<h1 class="ptitle">'+title+'</h1>'+(desc?'<p class="pdesc">'+desc+'</p>':'')+'<hr class="sep">'+body}
+
+function pgDevice(){
+ var wanIp=g('wan_ip','100.64.12.34');
+ var b='<table class="gt"><tr><th class="sec" colspan="2">System</th></tr>'
+ +'<tr><td class="k">Device Name</td><td>SHG-110NW</td></tr>'
+ +'<tr><td class="k">Uptime</td><td>'+g('uptime','0 min')+'</td></tr>'
+ +'<tr><td class="k">Firmware Version</td><td>'+FW+'</td></tr>'
+ +'<tr><td class="k">MAC Address</td><td>'+MAC+'</td></tr>'
+ +'<tr><td class="k">GPON SN</td><td>'+GPON_SN+'</td></tr></table>'
+ +'<table class="gt"><tr><th class="sec" colspan="2">Registered Status</th></tr>'
+ +'<tr><td class="k">ONU State</td><td>O5 (Operation)</td></tr>'
+ +'<tr><td class="k">LOID Status</td><td>Initial Status</td></tr></table>'
+ +'<table class="gt"><tr><th class="sec" colspan="2">LAN Configuration</th></tr>'
+ +'<tr><td class="k">IP Address</td><td>'+g('lan_ip','192.168.254.1')+'</td></tr>'
+ +'<tr><td class="k">Subnet Mask</td><td>255.255.255.0</td></tr>'
+ +'<tr><td class="k">DHCP Server</td><td>Enabled</td></tr></table>'
+ +'<table class="gt"><tr><th class="sec" colspan="8">WAN Configuration</th></tr>'
+ +'<tr><th class="sub">Interface</th><th class="sub">VLAN ID</th><th class="sub">MAC</th><th class="sub">Connection Type</th><th class="sub">Protocol</th><th class="sub">IP Address</th><th class="sub">Gateway</th><th class="sub">Status</th></tr>'
+ +'<tr><td>pon0</td><td>0</td><td>'+MAC+'</td><td>INTERNET_TR069</td><td>PPPoE</td><td>'+wanIp+'</td><td>100.64.0.1</td><td><button class="btn" data-act="wanconn" style="margin:0">Connect</button></td></tr></table>'
+ +btns([{label:'Refresh',act:'refresh'}]);
+ return P('Device Status','This page displays the current status of the device.',b);
+}
+function pgPON(){
+ var b='<table class="gt"><tr><th class="sec" colspan="2">PON Status</th></tr>'
+ +'<tr><td class="k">Temperature</td><td>42.460938 C</td></tr>'
+ +'<tr><td class="k">Voltage</td><td>3.396500 V</td></tr>'
+ +'<tr><td class="k">Tx Power</td><td>2.150000 dBm</td></tr>'
+ +'<tr><td class="k">Rx Power</td><td>'+g('rx','-18.450000')+' dBm</td></tr>'
+ +'<tr><td class="k">Bias Current</td><td>6.250000 mA</td></tr></table>'
+ +'<table class="gt"><tr><th class="sec" colspan="2">GPON Status</th></tr>'
+ +'<tr><td class="k">ONU State</td><td>O5</td></tr>'
+ +'<tr><td class="k">ONU ID</td><td>12</td></tr>'
+ +'<tr><td class="k">LOID Status</td><td>Initial Status</td></tr>'
+ +'<tr><td class="k">GPON SN</td><td>'+GPON_SN+'</td></tr></table>'
+ +'<p class="note">Rx Power باید بین -27 تا 0 dBm باشد (کمتر از -27 نباشد).</p>'
+ +btns([{label:'Refresh',act:'refresh'}]);
+ return P('PON Status','This page displays the PON optical parameters.',b);
+}
+function pgARP(){
+ var b='<table class="gt"><tr><th class="col">IP Address</th><th class="col">MAC Address</th><th class="col">Interface</th></tr>'
+ +'<tr><td>192.168.254.33</td><td>A4:5E:60:11:22:33</td><td>br0</td></tr>'
+ +'<tr><td>192.168.254.41</td><td>DC:A6:32:AA:BB:CC</td><td>br0</td></tr>'
+ +'<tr><td>192.168.254.57</td><td>3C:22:FB:99:88:77</td><td>br0</td></tr></table>'
+ +'<p class="note">ARP Table نشان می‌دهد هر IP مربوط به کدام MAC است. دستگاه‌های قدیمی نیز ممکن است در لیست باشند؛ برای پاک‌سازی یک‌بار Reboot کنید.</p>'
+ +btns([{label:'Refresh',act:'refresh'}]);
+ return P('ARP Table','',b);
+}
+function pgTR69Status(){
+ var b='<table class="gt"><tr><th class="sec" colspan="2">TR69 Status</th></tr>'
+ +'<tr><td class="k">ACS Status</td><td>'+(g('tr069_daemon','Enabled')==='Enabled'?'Enabled':'Disabled')+'</td></tr>'
+ +'<tr><td class="k">Connection Request</td><td>Connected</td></tr>'
+ +'<tr><td class="k">URL</td><td>'+esc(g('tr069_url','http://tr069-delsa.net:9675/tr069'))+'</td></tr></table>'
+ +btns([{label:'Refresh',act:'refresh'}]);
+ return P('TR69 Status','This page displays the ACS (TR-069) status.',b);
+}
+function pgIPv6Status(){
+ var b='<table class="gt"><tr><th class="sec" colspan="2">IPv6 Status</th></tr>'
+ +'<tr><td class="k">IPv6 Status</td><td>'+(g('ipv6_en','Disabled')==='Enabled'?'Enabled':'Disabled')+'</td></tr>'
+ +'<tr><td class="k">LAN IPv6 Address</td><td>fe80::2e0:4cff:fe36:171/64</td></tr></table>'
+ +btns([{label:'Refresh',act:'refresh'}]);
+ return P('IPv6 Status','',b);
+}
+function pgWAN(){
+ var b=row('',sel('wan_link','new link',['new link','pon0']))
+ +row('Enable VLAN:',chk('wan_vlan',false))
+ +row('VLAN ID:',txt('wan_vlanid','','short'))
+ +row('802.1p_Mark:',sel('wan_pmark','0',['0','1','2','3','4','5','6','7']))
+ +row('Channel Mode:',sel('wan_mode','PPPoE',['PPPoE','Bridge','Static','DHCP']))
+ +row('Enable NAPT:',chk('wan_napt',true))
+ +row('Admin Status:',radio('wan_admin','Enable',['Enable','Disable']))
+ +row('Connection Type:',sel('wan_ctype','INTERNET_TR069',['INTERNET_TR069','INTERNET','TR069','VOIP']))
+ +row('MTU:',txt('wan_mtu','1492','short'))
+ +row('Enable IGMP-Proxy:',chk('wan_igmp',false))
+ +row('IP Protocol:',sel('wan_ipproto','IPv4',['IPv4','IPv6','IPv4/IPv6']))
+ +'<div class="subhead">PPP Settings</div>'
+ +row('UserName:',txt('ppp_user',''))
+ +row('Password:',pass('ppp_pass',''))
+ +row('Type:',sel('ppp_type','Continuous',['Continuous','Connect on Demand','Manual']))
+ +row('Idle Time (sec):',txt('ppp_idle','','short'))
+ +row('Authentication Method:',sel('ppp_auth','AUTO',['AUTO','PAP','CHAP','MS-CHAP']))
+ +row('AC-Name:',txt('ppp_ac',''))
+ +row('Service-Name:',txt('ppp_svc',''))
+ +'<div class="subhead">Port Mapping</div>'
+ +row('LAN_1',chk('pm_lan1',false))
+ +'<p class="note">در تنظیمات ONT حتماً VLAN ID غیرفعال باشد. Channel Mode روی PPPoE و Connection Type روی INTERNET_TR069 باشد. Username/Password همان شناسه کاربری و رمز شاتل است.</p>'
+ +btns([{label:'Apply Changes',act:'apply'},{label:'Delete',act:'del'}]);
+ return P('PON WAN','This page is used to configure the WAN connection.',b);
+}
+function pgLAN(){
+ var b=row('InterfaceName:',stat('br0'))
+ +row('IP Address:',txt('lan_ip','192.168.254.1'))
+ +row('Subnet Mask:',txt('lan_mask','255.255.255.0'))
+ +row('IGMP Snooping:',radio('lan_igmp','Enabled',['Disabled','Enabled']))
+ +row('Mac Based Tag Decision:',radio('lan_mactag','Enabled',['Disabled','Enabled']))
+ +row('DHCP Mode:',radio('lan_dhcp','DHCP Server',['NONE','DHCP Relay','DHCP Server']))
+ +row('IP Pool Range:',txt('pool_a','192.168.254.33','mid')+' - '+txt('pool_b','192.168.254.254','mid')+' <button class="btn" data-act="showclient" style="margin-left:8px">Show Client</button>')
+ +row('Subnet Mask:',txt('pool_mask','255.255.255.0'))
+ +row('Max Lease Time:',txt('lease','86400','short')+' <span class="note">seconds (-1 indicates an infinite lease)</span>')
+ +row('DomainName:',txt('domain','domain.name'))
+ +row('Gateway Address:',txt('gw','192.168.254.1'))
+ +row('DNS option:',radio('dns_opt','Use DNS Relay',['Use DNS Relay','Set Manually']))
+ +'<p class="note">توجه: در حال حاضر امکان تغییر رنج IP در این ONT وجود ندارد و در Firmware بعدی برطرف خواهد شد.</p>'
+ +btns([{label:'Apply Changes',act:'apply'},{label:'Port-Based Filter',act:'nav:LAN:VLAN Binding'},{label:'MAC-Based Assignment',act:'noop'}]);
+ return P('LAN Interface Settings','This page is used to configure the LAN interface and DHCP server.',b);
+}
+function pgVLANBind(){
+ var b='<table class="gt"><tr><th class="col">Select</th><th class="col">Interface</th><th class="col">VLAN ID</th><th class="col">Port</th></tr>'
+ +'<tr><td><input type="checkbox"></td><td>br0</td><td>0</td><td>LAN1-LAN4</td></tr></table>'
+ +btns([{label:'Apply Changes',act:'apply'},{label:'Add',act:'noop'},{label:'Delete Selected',act:'noop'}]);
+ return P('VLAN Binding','',b);
+}
+function pgIPFilter(){
+ var b=row('Default Action:',radio('ipf_default','Allow',['Deny','Allow']))
+ +row('Protocol:',sel('ipf_proto','TCP',['TCP','UDP','ICMP','Both']))
+ +row('Rule Action:',radio('ipf_action','Deny',['Deny','Allow']))
+ +row('Source IP Address:',txt('ipf_sip',''))
+ +row('Subnet Mask:',txt('ipf_sm',''))
+ +row('Port:',txt('ipf_sp1','','short')+' - '+txt('ipf_sp2','','short'))
+ +row('Destination IP Address:',txt('ipf_dip',''))
+ +row('Subnet Mask:',txt('ipf_dm',''))
+ +row('Port:',txt('ipf_dp1','','short')+' - '+txt('ipf_dp2','','short'))
+ +'<table class="gt" style="margin-top:14px"><tr><th class="col">Select</th><th class="col">Protocol</th><th class="col">Source IP Address</th><th class="col">Source Port</th><th class="col">Destination IP Address</th><th class="col">Destination Port</th><th class="col">Rule Action</th></tr>'
+ +'<tr><td colspan="7" style="text-align:center;color:#777">No rules</td></tr></table>'
+ +btns([{label:'Apply Changes',act:'apply'},{label:'Add',act:'noop'},{label:'Update',act:'noop'},{label:'Delete Selected',act:'noop'},{label:'Delete All',act:'noop'}]);
+ return P('IP/Port Filtering','This page allows you to filter IP addresses and ports.',b);
+}
+function pgMACFilter(){
+ var b=row('MAC Filtering:',radio('macf_en','Disable',['Disable','Enable']))
+ +row('MAC Address:',txt('macf_addr',''))
+ +'<table class="gt" style="margin-top:14px"><tr><th class="col">Select</th><th class="col">MAC Address</th><th class="col">Action</th></tr>'
+ +'<tr><td colspan="3" style="text-align:center;color:#777">No entries</td></tr></table>'
+ +'<p class="note">این قسمت برای مک فیلتر سیستم‌های متصل با کابل LAN است (نه وایرلس).</p>'
+ +btns([{label:'Apply Changes',act:'apply'},{label:'Add',act:'noop'},{label:'Delete Selected',act:'noop'}]);
+ return P('MAC Filtering','',b);
+}
+function pgACL(){
+ var b=row('ACL Capability:',radio('acl_cap','Enable',['Disable','Enable']))
+ +row('Enable:',chk('acl_en',true))
+ +row('Interface:',sel('acl_if','WAN',['WAN','LAN','Any']))
+ +row('Start IP Address:',txt('acl_sip','0.0.0.0'))
+ +row('End IP Address:',txt('acl_eip','0.0.0.0'))
+ +'<div class="subhead">ServiceName</div>'
+ +'<table class="gt" style="max-width:420px"><tr><th class="col">Service</th><th class="col">Port</th><th class="col">Enable</th></tr>'
+ +'<tr><td>TELNET</td><td>23</td><td>'+chk('svc_telnet',false)+'</td></tr>'
+ +'<tr><td>FTP</td><td>21</td><td>'+chk('svc_ftp',false)+'</td></tr>'
+ +'<tr><td>TFTP</td><td>69</td><td>'+chk('svc_tftp',false)+'</td></tr>'
+ +'<tr><td>HTTP</td><td>80</td><td>'+chk('svc_http',true)+'</td></tr>'
+ +'<tr><td>Secure Shell(SSH)</td><td>22</td><td>'+chk('svc_ssh',false)+'</td></tr>'
+ +'<tr><td>PING</td><td>-</td><td>'+chk('svc_ping',false)+'</td></tr></table>'
+ +'<p class="note">برای دسترسی به کنسول از اینترنت: ACL Capability=Enable، Interface=WAN، HTTP را تیک زده و Add کنید.</p>'
+ +btns([{label:'Apply Changes',act:'apply'},{label:'Add',act:'noop'}]);
+ return P('ACL Configuration','',b);
+}
+function pgPortFwd(){
+ var rows='';for(var i=0;i<3;i++){rows+='<tr><td><input type="checkbox"></td><td><input type="text" class="short"></td><td><input type="text" class="mid"></td><td><input type="text" class="short"></td><td><input type="text" class="short"></td><td><select><option>Both</option><option>TCP</option><option>UDP</option></select></td><td><input type="text" class="short"></td><td><input type="text" class="short"></td><td><select><option>Any</option><option>WAN</option></select></td></tr>'}
+ var b=row('Port Forwarding:',radio('pf_en','Disable',['Disable','Enable'])+' <button class="btn" data-act="apply" style="margin-left:10px">Apply Changes</button>')
+ +row('Application:',sel('pf_app','Active Worlds',['Active Worlds','Custom','HTTP','FTP','Telnet']))
+ +'<table class="gt" style="margin-top:10px"><tr><th class="sub">Enable</th><th class="sub">Comment</th><th class="sub">Local IP</th><th class="sub">Local Port from</th><th class="sub">Local Port to</th><th class="sub">Protocol</th><th class="sub">Remote Port from</th><th class="sub">Remote Port to</th><th class="sub">Interface</th></tr>'+rows+'</table>'
+ +btns([{label:'Add',act:'noop'}])
+ +'<div class="subhead">Current Port Forwarding Table</div>'
+ +'<table class="gt"><tr><th class="col">Select</th><th class="col">Comment Local</th><th class="col">IP Address</th><th class="col">Protocol</th><th class="col">Local Port</th><th class="col">Enable</th><th class="col">Remote Host</th><th class="col">Public Port</th><th class="col">Interface</th></tr>'
+ +'<tr><td colspan="9" style="text-align:center;color:#777">No entries</td></tr></table>'
+ +btns([{label:'Delete Selected',act:'noop'},{label:'Delete All',act:'noop'}]);
+ return P('Port Forwarding','This page allows you to configure port forwarding for internal servers.',b);
+}
+function pgDMZ(){
+ var b=row('DMZ:',radio('dmz_en','Disable',['Disable','Enable']))
+ +row('DMZ Host IP Address:',txt('dmz_ip',''))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('DMZ','Enter the destination IP address.',b);
+}
+function pgRouting(){
+ var b=row('Destination:',txt('rt_dst',''))
+ +row('Subnet Mask:',txt('rt_mask',''))
+ +row('Next Hop:',txt('rt_hop',''))
+ +row('Metric:',txt('rt_metric','','short'))
+ +row('Interface:',sel('rt_if','Any',['Any','WAN','LAN']))
+ +'<table class="gt" style="margin-top:12px"><tr><th class="col">Select</th><th class="col">Destination</th><th class="col">Subnet Mask</th><th class="col">Next Hop</th><th class="col">Metric</th><th class="col">Interface</th></tr>'
+ +'<tr><td colspan="6" style="text-align:center;color:#777">No routes</td></tr></table>'
+ +btns([{label:'Apply Changes',act:'apply'},{label:'Add',act:'noop'},{label:'Delete Selected',act:'noop'}]);
+ return P('Routing Configuration','Configure the routes that packets use to reach their destination.',b);
+}
+function pgRIP(){
+ var b=row('RIP:',radio('rip_en','Disabled',['Disabled','Enabled']))
+ +row('Version:',sel('rip_ver','RIPv2',['RIPv1','RIPv2']))
+ +row('Direction:',sel('rip_dir','Both',['Both','In Only','Out Only']))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('RIP','Routing Information Protocol — a distance-vector routing protocol.',b);
+}
+function pgDDNS(){
+ var b=row('Dynamic DNS:',radio('ddns_en','Disable',['Disable','Enable']))
+ +row('Service Provider:',sel('ddns_prov','dyndns.org',['dyndns.org','no-ip.com','changeip.com']))
+ +row('Host Name:',txt('ddns_host',''))
+ +row('User Name:',txt('ddns_user',''))
+ +row('Password:',pass('ddns_pass',''))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('Dynamic DNS','',b);
+}
+function pgALG(){
+ var b='<div class="subhead">ALG Configuration</div>'
+ +row('FTP ALG:',chk('alg_ftp',true))
+ +row('TFTP ALG:',chk('alg_tftp',true))
+ +row('SIP ALG:',chk('alg_sip',true))
+ +row('RTSP ALG:',chk('alg_rtsp',true))
+ +row('PPTP ALG:',chk('alg_pptp',true))
+ +row('IPSec ALG:',chk('alg_ipsec',true))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('ALG','Application Layer Gateway.',b);
+}
+function pgTimeZone(){
+ var b=row('Time Zone:',sel('tz','(GMT+03:30) Tehran',['(GMT+03:30) Tehran','(GMT+00:00) GMT','(GMT+04:00) Dubai']))
+ +row('Date:',txt('tz_date','2026-12-26','mid'))
+ +row('Time:',txt('tz_time','12:00:00','mid'))
+ +row('NTP Server:',txt('ntp','pool.ntp.org'))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('Time Zone','Set the date, time and geographic location.',b);
+}
+function pgTR069(){
+ var b=row('TR069 Daemon:',radio('tr069_daemon','Enabled',['Enabled','Disabled']))
+ +row('EnableCWMPParamete:',radio('tr069_cwmp','Enabled',['Enabled','Disabled']))
+ +row('URL:',txt('tr069_url','http://tr069-delsa.net:9675/tr069'))
+ +row('UserName:',txt('tr069_user',''))
+ +row('Password:',pass('tr069_pass',''))
+ +row('Periodic Inform:',radio('tr069_pi','Enabled',['Disabled','Enabled']))
+ +row('Periodic Inform Interval:',txt('tr069_int','3600','short'))
+ +'<div class="subhead">Connection Request</div>'
+ +row('UserName:',txt('cr_user',''))
+ +row('Password:',pass('cr_pass',''))
+ +row('Path:',txt('cr_path','/tr069'))
+ +row('Port:',txt('cr_port','7548','short'))
+ +btns([{label:'Apply',act:'apply'},{label:'Undo',act:'undo'}]);
+ return P('TR-069 Configuration','Configure the ACS (TR-069) parameters.',b);
+}
+function pgIPv6Routing(){
+ var b=row('IPv6:',radio('ipv6_en','Disabled',['Disabled','Enabled']))
+ +row('IPv6 Routing:',radio('ipv6_rt','Disabled',['Disabled','Enabled']))
+ +row('Destination:',txt('v6_dst',''))
+ +row('Prefix Length:',txt('v6_pl','64','short'))
+ +row('Next Hop:',txt('v6_hop',''))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('IPv6 Routing','',b);
+}
+function pgDHCPv6(){
+ var b=row('DHCPv6 Server:',radio('dhcpv6','Disabled',['Disabled','Enabled']))
+ +row('Address Mode:',sel('v6_mode','SLAAC',['SLAAC','DHCPv6','SLAAC+DHCPv6']))
+ +row('DNS Mode:',sel('v6_dns','Auto',['Auto','Manual']))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('DHCPv6','',b);
+}
+function pgPing(){
+ var b=row('Host Address:',txt('ping_host','8.8.8.8'))
+ +row('WAN Interface:',sel('ping_if','Any',['Any','pon0','br0']))
+ +btns([{label:'Go',act:'ping'}])
+ +'<div class="pingout" id="pingout"></div>';
+ return P('Ping Diagnostics','This page allows you to ping from the ONT.',b);
+}
+function pgVPN(){
+ var b=row('VPN Passthrough:',radio('vpn_pt','Enable',['Disable','Enable']))
+ +row('PPTP:',chk('vpn_pptp',true))
+ +row('L2TP:',chk('vpn_l2tp',true))
+ +row('IPSec:',chk('vpn_ipsec',true))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('VPN','VPN passthrough settings.',b);
+}
+function pgGPON(){
+ var b=row('LOID:',txt('loid','user'))
+ +row('LOID Password:',txt('loid_pass',''))
+ +row('PLOAM Format:',sel('ploam_fmt','Hex (20 characters)',['Hex (20 characters)','ASCII (10 characters)']))
+ +row('PLOAM Password:',txt('ploam_pass','31323334353637383930'))
+ +row('Serial Number:',txt('gpon_sn',GPON_SN))
+ +'<p class="note">تعداد ارقام بعد از XPON باید ۸ رقم باشد. با کلیدهای جهت یا موس می‌توان متن کامل سریال را دید.</p>'
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('GPON Settings','This page is used to configure the parameters for your GPON network access.',b);
+}
+function pgMulticast(){
+ var b=row('Multicast VLAN:',radio('mvlan','Disabled',['Disabled','Enabled']))
+ +row('VLAN ID:',txt('mvlan_id','','short'))
+ +row('IGMP Snooping:',radio('mvlan_igmp','Enabled',['Disabled','Enabled']))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('Multicast Vlan','Virtual LAN for optimizing multicast traffic.',b);
+}
+function pgOMCI(){
+ var b='<table class="gt"><tr><th class="sec" colspan="2">OMCI Info</th></tr>'
+ +'<tr><td class="k">Vendor ID</td><td>SHatel</td></tr>'
+ +'<tr><td class="k">Equipment ID</td><td>SHG-110NW</td></tr>'
+ +'<tr><td class="k">Software Version</td><td>'+FW+'</td></tr></table>'
+ +btns([{label:'Refresh',act:'refresh'}]);
+ return P('OMCIInfo','',b);
+}
+function pgLoop(){
+ var b=row('Loop Detection:',radio('loop_en','Disabled',['Disabled','Enabled']))
+ +row('Detection Interval:',txt('loop_int','10','short'))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('Loop Detection','',b);
+}
+function pgBridging(){
+ var b=row('Bridging:',radio('bridge_en','Disabled',['Disabled','Enabled']))
+ +row('Bridge Mode:',sel('bridge_mode','Bridge',['Bridge','Route']))
+ +'<p class="note">مودم‌های FTTH در صورتی که نیاز به تنظیم VLAN نداشته باشند امکان Bridge شدن دارند.</p>'
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('Bridging','',b);
+}
+function pgReboot(){
+ var b='<p class="pdesc">This page allows you to reboot the ONT.</p>'
+ +btns([{label:'Reboot',act:'reboot'}]);
+ return P('Reboot','',b);
+}
+function pgRebootTimer(){
+ var b=row('Reboot Timer:',radio('rbt_en','Disabled',['Disabled','Enabled']))
+ +row('Reboot Time:',txt('rbt_time','03:00','mid'))
+ +row('Interval (days):',txt('rbt_days','1','short'))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('Reboot Timer','Schedule a software reboot at a specific time.',b);
+}
+function pgBackup(){
+ var b='<div class="subhead">Backup / Restore</div>'
+ +'<p class="note">از تنظیمات فعلی فایل پشتیبان تهیه کنید یا از فایل ذخیره‌شده بازیابی نمایید.</p>'
+ +btns([{label:'Backup',act:'backup'},{label:'Restore',act:'restore'},{label:'Factory Reset',act:'factory'}]);
+ return P('Backup/Restore','',b);
+}
+function pgPassword(){
+ var opts=ACCESS==='telecomadmin'?['telecomadmin','admin']:['admin'];
+ var b=row('UserName:',sel('pw_user',opts[0],opts))
+ +row('Old Password:',pass('pw_old',''))
+ +row('New Password:',pass('pw_new',''))
+ +row('Confirmed Password:',pass('pw_conf',''))
+ +'<p class="note">با telecomadmin امکان تغییر رمز هر دو یوزر وجود دارد؛ با admin فقط رمز admin.</p>'
+ +btns([{label:'Apply Changes',act:'pwapply'},{label:'Reset',act:'undo'}]);
+ return P('Password Configuration','',b);
+}
+function pgUpgrade(){
+ var b='<p class="pdesc">This page allows you to upgrade the ONT firmware.</p>'
+ +row('Firmware File:','<input type="file" id="fwfile">')
+ +'<p class="note" style="color:#c00">لطفاً توجه داشته باشید که در طول ارسال فایل به دستگاه، دستگاه را خاموش نکنید. حتماً به آخرین ورژن آپگرید شود.</p>'
+ +btns([{label:'Upgrade',act:'upgrade'}]);
+ return P('Upgrade','',b);
+}
+function pgLang(){
+ var b=row('Language:',sel('lang','English',['English']))
+ +btns([{label:'Apply Changes',act:'apply'}]);
+ return P('LanguageSettings','',b);
+}
+function pgStats(){
+ var b='<table class="gt"><tr><th class="col">Interface</th><th class="col">RX Packets</th><th class="col">TX Packets</th><th class="col">RX Bytes</th><th class="col">TX Bytes</th></tr>'
+ +'<tr><td>pon0</td><td>128450</td><td>98211</td><td>152.4 MB</td><td>41.8 MB</td></tr>'
+ +'<tr><td>br0</td><td>96210</td><td>120330</td><td>38.2 MB</td><td>148.9 MB</td></tr></table>'
+ +btns([{label:'Refresh',act:'refresh'}]);
+ return P('Statistics','',b);
+}
+
+var PAGES={
+ 'Status|Device':pgDevice,'Status|IPv6':pgIPv6Status,'Status|PON':pgPON,'Status|ARP Table':pgARP,'Status|TR69 Status':pgTR69Status,
+ 'WAN|PON WAN':pgWAN,
+ 'LAN|LAN':pgLAN,'LAN|VLAN Binding':pgVLANBind,
+ 'Firewall|IP/Port Filtering':pgIPFilter,'Firewall|MAC Filtering':pgMACFilter,'Firewall|ACL':pgACL,
+ 'Advance|Port Forwarding':pgPortFwd,'Advance|DMZ':pgDMZ,'Advance|Routing':pgRouting,'Advance|RIP':pgRIP,'Advance|Dynamic DNS':pgDDNS,'Advance|ALG':pgALG,'Advance|Time Zone':pgTimeZone,'Advance|TR-069':pgTR069,
+ 'IPv6|IPv6 Routing':pgIPv6Routing,'IPv6|DHCPv6':pgDHCPv6,
+ 'Diagnostics|Ping':pgPing,
+ 'VPN|VPN':pgVPN,
+ 'Admin|GPON Settings':pgGPON,'Admin|Multicast Vlan':pgMulticast,'Admin|OMCIInfo':pgOMCI,'Admin|Loop Detection':pgLoop,'Admin|Bridging':pgBridging,'Admin|Reboot':pgReboot,'Admin|Reboot Timer':pgRebootTimer,'Admin|Backup/Restore':pgBackup,'Admin|Password':pgPassword,'Admin|Upgrade':pgUpgrade,'Admin|LanguageSettings':pgLang,
+ 'Statistics|Statistics':pgStats
+};
+
+/* ---------- render ---------- */
+function renderNav(){
+ var nav=document.getElementById('nav');nav.innerHTML='';
+ tabs().forEach(function(t){var b=document.createElement('button');b.className='tab'+(t===curTab?' active':'');b.textContent=t;b.onclick=function(){curTab=t;curSide=sideItems(t)[0];render()};nav.appendChild(b)});
+}
+function renderSide(){
+ var s=document.getElementById('side');s.innerHTML='';
+ sideItems(curTab).forEach(function(it){var d=document.createElement('div');d.className='sitem'+(it===curSide?' active':'');d.textContent=it;d.onclick=function(){curSide=it;render()};s.appendChild(d)});
+}
+function render(){
+ renderNav();renderSide();
+ var fn=PAGES[curTab+'|'+curSide];
+ document.getElementById('content').innerHTML=fn?fn():P(curSide,'','');
+ bindActions();
+}
+function bindActions(){
+ document.querySelectorAll('#content [data-act]').forEach(function(b){
+  b.onclick=function(){doAct(b.getAttribute('data-act'))};
+ });
+}
+function doAct(a){
+ if(a==='apply'||a==='pwapply'){collect();toast('تنظیمات ذخیره شد (Apply Changes)');return}
+ if(a==='undo'){render();toast('بازگردانی شد');return}
+ if(a==='refresh'){render();toast('به‌روزرسانی شد');return}
+ if(a==='del'){toast('حذف شد');return}
+ if(a==='noop'){toast('اعمال شد');return}
+ if(a==='showclient'){toast('لیست کلاینت‌های DHCP نمایش داده شد');return}
+ if(a==='wanconn'){S.wan_ip='100.64.12.34';save();render();toast('اتصال WAN برقرار شد');return}
+ if(a==='ping'){runPing();return}
+ if(a==='reboot'){toast('در حال Reboot ...');setTimeout(function(){toast('دستگاه مجدداً راه‌اندازی شد');render()},1800);return}
+ if(a==='backup'){toast('فایل پشتیبان تنظیمات دانلود شد');return}
+ if(a==='restore'){toast('تنظیمات از فایل بازیابی شد');return}
+ if(a==='factory'){if(confirm('بازنشانی به تنظیمات کارخانه؟')){S={};save();render();toast('ریست فکتوری انجام شد')}return}
+ if(a==='upgrade'){toast('در حال ارسال فایل ... دستگاه را خاموش نکنید');setTimeout(function(){toast('آپگرید با موفقیت انجام شد');},2000);return}
+ if(a.indexOf('nav:')===0){var p=a.split(':');curTab=p[1];curSide=p[2];render();return}
+}
+function runPing(){
+ var host=g('ping_host','8.8.8.8');var out=document.getElementById('pingout');if(!out)return;
+ out.textContent='Pinging '+host+' ...\n';var n=0;
+ var iv=setInterval(function(){
+  if(n>=4){clearInterval(iv);out.textContent+='\nPing statistics for '+host+':\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)\nApproximate round trip times in milli-seconds:\n    Minimum = 12ms, Maximum = 18ms, Average = 15ms';return}
+  var t=(12+Math.floor(Math.random()*8));out.textContent+='Reply from '+host+': bytes=32 time='+t+'ms TTL=117\n';n++;
+ },500);
+}
+
+/* ---------- login ---------- */
+function doLogin(){
+ var u=document.getElementById('lu').value.trim();
+ var p=document.getElementById('lp').value;
+ var err=document.getElementById('lerr');
+ var macTail=MAC.slice(-6).toLowerCase();
+ if(u==='admin'&&p==='admin'){ACCESS='admin'}
+ else if(u==='telecomadmin'&&(p===macTail||p==='admin'||p==='telecomadmin')){ACCESS='telecomadmin'}
+ else{err.textContent='Username or Password is incorrect.';return}
+ err.textContent='';
+ document.getElementById('loginView').classList.add('hidden');
+ document.getElementById('appView').classList.remove('hidden');
+ curTab='Status';curSide='Device';render();
+}
+document.getElementById('loginBtn').onclick=doLogin;
+document.getElementById('lp').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+document.getElementById('logoutBtn').onclick=function(){
+ document.getElementById('appView').classList.add('hidden');
+ document.getElementById('loginView').classList.remove('hidden');
+};
+</script>
+</body>
+</html>
