@@ -285,28 +285,25 @@ function pgVLANBind(){
  return P('VLAN Binding','',b);
 }
 function pgIPFilter(){
- var b=row('Default Action:',radio('ipf_default','Allow',['Deny','Allow']))
- +row('Protocol:',sel('ipf_proto','TCP',['TCP','UDP','ICMP','Both']))
- +row('Rule Action:',radio('ipf_action','Deny',['Deny','Allow']))
- +row('Source IP Address:',txt('ipf_sip',''))
- +row('Subnet Mask:',txt('ipf_sm',''))
- +row('Port:',txt('ipf_sp1','','short')+' - '+txt('ipf_sp2','','short'))
- +row('Destination IP Address:',txt('ipf_dip',''))
- +row('Subnet Mask:',txt('ipf_dm',''))
- +row('Port:',txt('ipf_dp1','','short')+' - '+txt('ipf_dp2','','short'))
- +'<table class="gt" style="margin-top:14px"><tr><th class="col">Select</th><th class="col">Protocol</th><th class="col">Source IP Address</th><th class="col">Source Port</th><th class="col">Destination IP Address</th><th class="col">Destination Port</th><th class="col">Rule Action</th></tr>'
- +'<tr><td colspan="7" style="text-align:center;color:#777">No rules</td></tr></table>'
- +btns([{label:'Apply Changes',act:'apply'},{label:'Add',act:'noop'},{label:'Update',act:'noop'},{label:'Delete Selected',act:'noop'},{label:'Delete All',act:'noop'}]);
- return P('IP/Port Filtering','This page allows you to filter IP addresses and ports.',b);
+ var b=row('Default Action:',radio('ipf_default','Allow',['Deny','Allow'])+' <button class="btn" data-act="apply" style="margin-left:10px">Apply Changes</button>')
+ +row('Protocol:',sel('ipf_proto','TCP',['TCP','UDP','ICMP','Both'])+' &nbsp;&nbsp; Rule Action '+radio('ipf_action','Deny',['Deny','Allow']))
+ +row('Source IP Address:',txt('ipf_sip','')+' &nbsp; Subnet Mask: '+txt('ipf_sm','')+' &nbsp; Port: '+txt('ipf_sp1','','short')+' - '+txt('ipf_sp2','','short'))
+ +row('Destination IP Address:',txt('ipf_dip','')+' &nbsp; Subnet Mask: '+txt('ipf_dm','')+' &nbsp; Port: '+txt('ipf_dp1','','short')+' - '+txt('ipf_dp2','','short'))
+ +btns([{label:'Add',act:'noop'},{label:'Update',act:'noop'}])
+ +'<div class="subhead">Current Filter Table:</div>'
+ +'<table class="gt"><tr><th class="col">Select</th><th class="col">Protocol</th><th class="col">Source IP Address</th><th class="col">Source Port</th><th class="col">Destination IP Address</th><th class="col">Destination Port</th><th class="col">Rule Action</th></tr>'
+ +'<tr><td colspan="7" style="text-align:center;color:#777">&nbsp;</td></tr></table>'
+ +btns([{label:'Delete Selected',act:'noop'},{label:'Delete All',act:'noop'}]);
+ return P('IP/Port Filtering','Entries in this table are used to restrict certain types of data packets through the Gateway. Use of such filters can be helpful in securing or restricting your local network.',b);
 }
 function pgMACFilter(){
- var b=row('MAC Filtering:',radio('macf_en','Disable',['Disable','Enable']))
- +row('MAC Address:',txt('macf_addr',''))
- +'<table class="gt" style="margin-top:14px"><tr><th class="col">Select</th><th class="col">MAC Address</th><th class="col">Action</th></tr>'
- +'<tr><td colspan="3" style="text-align:center;color:#777">No entries</td></tr></table>'
- +'<p class="note">این قسمت برای مک فیلتر سیستم‌های متصل با کابل LAN است (نه وایرلس).</p>'
- +btns([{label:'Apply Changes',act:'apply'},{label:'Add',act:'noop'},{label:'Delete Selected',act:'noop'}]);
- return P('MAC Filtering','',b);
+ var b=row('Mode',radio('macf_mode','BlackList',['Whitelist','BlackList'])+' <button class="btn" data-act="apply" style="margin-left:10px">Apply Changes</button>')
+ +row('MAC Address:',txt('macf_addr','')+' <button class="btn" data-act="noop" style="margin-left:8px">Add</button> <button class="btn" data-act="noop">Update</button>')
+ +'<div class="subhead">Current Filter Table:</div>'
+ +'<table class="gt"><tr><th class="col">Select</th><th class="col">MAC Address</th></tr>'
+ +'<tr><td colspan="2" style="text-align:center;color:#777">&nbsp;</td></tr></table>'
+ +btns([{label:'Delete Selected',act:'noop'},{label:'Delete All',act:'noop'}]);
+ return P('MAC Filtering','Entries in this table are used to restrict certain types of data packets from your local network to Internet through the Gateway. Use of such filters can be helpful in securing or restricting your local network.',b);
 }
 function pgACL(){
  var b=row('ACL Capability:',radio('acl_cap','Enable',['Disable','Enable']))
