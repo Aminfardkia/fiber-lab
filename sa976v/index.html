@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA976V</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#222;font-size:14px}
+#trainbar{direction:rtl;font-family:Tahoma,Arial,sans-serif;background:#fff8e1;border-bottom:1px solid #e0c060;color:#5a4500;font-size:12.5px;padding:6px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#trainbar b{color:#8a6d00}
+#trainbar button{font-family:Tahoma,sans-serif;font-size:11px;background:#fff;border:1px solid #c9b060;border-radius:3px;padding:2px 8px;cursor:pointer;color:#5a4500}
+/* red header */
+#topbar{background:#d32f2f;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.logo{font-weight:bold;font-size:24px;color:#fff;letter-spacing:1px;user-select:none}
+#logoutBtn{background:transparent;border:none;color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#logoutBtn:hover{text-decoration:underline}
+/* layout: left main sidebar + content */
+#wrap{display:flex;min-height:calc(100vh - 140px)}
+#side{width:190px;min-width:190px;background:#f4f4f4;border-right:1px solid #ddd;padding-top:4px}
+.mitem{display:block;padding:10px 16px;color:#333;font-size:14px;cursor:pointer;font-weight:bold;border-bottom:1px solid #e6e6e6}
+.mitem:hover{background:#ececec}
+.mitem.active{background:#d32f2f;color:#fff}
+.subitem{display:block;padding:7px 16px 7px 30px;color:#555;font-size:13px;cursor:pointer}
+.subitem:hover{background:#ececec}
+.subitem.active{background:#f8d7da;color:#b02a37;font-weight:bold}
+#content{flex:1;padding:16px 26px;overflow-x:auto}
+/* horizontal sub-tabs */
+#htabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid #d32f2f;margin-bottom:16px;padding-bottom:0}
+.htab{font-size:13px;color:#333;padding:7px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;background:transparent;white-space:nowrap}
+.htab:hover{color:#d32f2f}
+.htab.active{color:#d32f2f;border:1px solid #d32f2f;border-bottom:2px solid #fff;background:#fff;font-weight:bold;margin-bottom:-2px}
+h1.ptitle{color:#d32f2f;font-size:21px;font-weight:bold;margin:0 0 6px}
+.pdesc{margin:0 0 10px;font-size:13px;color:#444;max-width:860px}
+hr.sep{border:0;border-top:1px solid #ddd;margin:8px 0 16px}
+.frow{display:flex;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.flabel{width:220px;min-width:220px;font-weight:bold;font-size:13px}
+.flabel.wide{width:280px;min-width:280px}
+input[type=text],input[type=password],input[type=number],select{font-family:Arial,sans-serif;font-size:13px;padding:4px 6px;border:1px solid #aaa;background:#fff;border-radius:2px}
+input[type=text],input[type=password]{width:230px}
+input.short{width:90px}
+input.mid{width:150px}
+select{min-width:160px}
+input[type=checkbox],input[type=radio]{margin:0 4px 0 0;vertical-align:middle;accent-color:#d32f2f}
+.radios label,.checks label{margin-right:14px;font-weight:normal;font-size:13px}
+.subhead{font-weight:bold;font-size:14px;margin:14px 0 8px;color:#000}
+.btn{font-family:Arial,sans-serif;font-size:13px;background:#d32f2f;border:1px solid #b71c1c;color:#fff;border-radius:3px;padding:5px 14px;cursor:pointer;margin-right:6px}
+.btn:hover{background:#b71c1c}
+.btn:disabled{background:#ccc;border-color:#bbb;color:#888;cursor:default}
+.btnrow{margin-top:14px}
+.note{font-size:12px;color:#555;margin:6px 0;max-width:820px}
+table.gt{border-collapse:collapse;width:100%;max-width:900px;margin-bottom:18px;font-size:13px}
+table.gt th.sec{background:#d32f2f;color:#fff;text-align:left;padding:6px 8px;font-weight:bold;font-size:13px}
+table.gt th.col{background:#f2f2f2;color:#000;text-align:left;padding:5px 8px;font-size:12px;border:1px solid #ddd}
+table.gt td{padding:5px 8px;border:1px solid #ddd}
+table.gt tr:nth-child(even) td{background:#fafafa}
+table.gt td.k{font-weight:bold;width:240px}
+/* login */
+#login{max-width:420px;margin:60px auto;padding:0 26px}
+#login .llogo{margin-bottom:24px;text-align:center}
+#login .llogo .logo{color:#d32f2f;font-size:30px}
+#login .lrow{display:flex;align-items:center;margin-bottom:14px}
+#login .lrow label{width:110px;font-weight:bold;color:#333}
+#login .lrow input{width:210px;border:1px solid #aaa}
+#login .hint{font-size:12.5px;color:#555;margin-top:14px;line-height:1.8;direction:rtl;font-family:Tahoma,sans-serif;text-align:right}
+#login .err{color:#c00;font-size:13px;margin-top:8px;min-height:18px}
+.urlbar{font-family:Arial,sans-serif;font-size:12px;color:#333;background:#f3f3f3;border:1px solid #ccc;border-radius:3px;padding:5px 9px;margin:0 auto 14px;max-width:420px;display:flex;align-items:center;gap:8px}
+.urlbar .lock{color:#0a0}
+#toast{position:fixed;bottom:54px;left:50%;transform:translateX(-50%);background:#d32f2f;color:#fff;font-family:Tahoma,sans-serif;font-size:13px;padding:9px 18px;border-radius:4px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;direction:rtl}
+#toast.show{opacity:1}
+.pingout{font-family:"Courier New",monospace;font-size:13px;background:#000;color:#0f0;padding:12px;white-space:pre-wrap;max-width:680px;margin-top:12px;min-height:40px}
+#footer{direction:ltr;text-align:center;font-family:Arial,sans-serif;font-size:12px;color:#888;padding:14px;border-top:1px solid #e3e3e3;background:#fafafa}
+#footer b{color:#d32f2f;letter-spacing:1px}
+.hidden{display:none!important}
+@media(max-width:760px){#wrap{flex-direction:column}#side{width:100%;min-width:0;display:flex;flex-wrap:wrap;border-right:none;border-bottom:1px solid #ccc}.mitem{padding:8px 10px}.subitem{padding:6px 10px}#content{padding:14px}.flabel,.flabel.wide{width:100%;min-width:0;margin-bottom:3px}}
+</style>
+</head>
+<body>
+<div id="trainbar">
+  <span><b>شبیه‌ساز آموزشی ONT شاتل Sandlight SA976V</b> — رابط دقیقاً مطابق کنسول واقعی دستگاه است (انگلیسی). این یک محیط تمرینی است و تغییری روی مودم واقعی اعمال نمی‌کند. ورود: <b>user/user</b> یا <b>admin / ANDLIGHT##$$976</b> (superadmin).</span>
+  <button onclick="document.getElementById('trainbar').style.display='none'">بستن</button>
+</div>
+
+<div id="loginView">
+  <div class="urlbar"><span class="lock">&#128274;</span> http://192.168.1.1</div>
+  <div id="login">
+    <div class="llogo"><span class="logo">SHATEL</span></div>
+    <div class="lrow"><label>Username:</label><input type="text" id="lu" value="admin"></div>
+    <div class="lrow"><label>Password:</label><input type="password" id="lp" value="ANDLIGHT##$$976"></div>
+    <div class="btnrow"><button class="btn" id="loginBtn">Login</button></div>
+    <div class="err" id="lerr"></div>
+    <div class="hint">
+      &bull; کاربر عادی: <b>user / user</b> (مشاهده تنظیمات + تغییر وایرلس)<br>
+      &bull; دسترسی کامل (superadmin): <b>admin / ANDLIGHT##$$976</b> (حروف بزرگ)<br>
+      نسخه فریمور: V4.0.0-251216
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <div id="topbar">
+    <span class="logo">SHATEL</span>
+    <button id="logoutBtn">&#x238B; Logout</button>
+  </div>
+  <div id="wrap">
+    <div id="side"></div>
+    <div id="content">
+      <div id="htabs"></div>
+      <div id="page"></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer">powered by <b>FARDKIA</b></div>
+<div id="toast"></div>
+<script>/* ===== Sandlight SA976V (SHATEL red, left-sidebar + horizontal sub-tabs) faithful simulator ===== */
+'use strict';
+var LS='sa976v';
+var S={};
+try{S=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){S={}}
+function defaults(){
+  var d={
+    lanIp:'192.168.1.1',lanMask:'255.255.255.0',
+    dhcpMode:'DHCP Server',poolA:'192.168.1.2',poolB:'192.168.1.254',dhcpMask:'255.255.255.0',
+    lease:'86400',domain:'bbrouter',gw:'192.168.1.1',dnsOpt:'Use DNS Proxy',dns1:'0.0.0.0',dns2:'0.0.0.0',dns3:'0.0.0.0',
+    ssid0:'Shatel-Fiber-A560-5',enc0:'WPA2 Mixed',psk0:'5QAtmnJS',chWidth0:'80MHz',channel0:'Auto',wlMode0:'AP',radioPower0:'100%',wlDisable0:'0',gkTimer0:'86400',aclMode0:'Disabled',wpsDisable0:'1',selfPin0:'12345670',
+    ssid1:'Shatel-Fiber-A560',enc1:'WPA2 Mixed',psk1:'5QAtmnJS',chWidth1:'40MHz',channel1:'Auto',wlMode1:'AP',radioPower1:'100%',wlDisable1:'0',gkTimer1:'86400',aclMode1:'Disabled',wpsDisable1:'1',selfPin1:'12345670',
+    wlMac:'',clientPin:'',pskFormat:'Passphrase',wpaTkip:'1',wpaAes:'1',wpa2Tkip:'1',wpa2Aes:'1',
+    wanSel:'ppp0_nas0_0',enVlan:'0',vlanId:'',dot1p:'',mvlanId:'',chanMode:'PPPoE',napt:'1',wanEn:'Enable',
+    connType:'VOICE_INTERNET_TR069',mtu:'1480',igmpProxy:'0',mldProxy:'0',ipProto:'IPv4/IPv6',
+    pppUser:'2170000000',pppPass:'shatel1234',pppType:'Continuous',idleTime:'',authMethod:'AUTO',acName:'',svcName:'',
+    v6AddrMode:'Stateless DHCPv6(SLAAC)',v6Pd:'1',v6ReqDns:'on',v6Dns1:'',v6Dns2:'',
+    pmLan1:'0',pmLan2:'0',pmLan3:'0',pmLan4:'0',pmWlan0:'0',pmWlan1:'0',
+    pptpEn:'Disable',pptpServer:'',pptpUser:'',pptpPass:'',l2tpEn:'Disable',l2tpServer:'',l2tpUser:'',l2tpPass:'',
+    ddnsEn:'1',ddnsProv:'DynDNS.org',ddnsHost:'',ddnsUser:'',ddnsPass:'',
+    upnp:'Disable',igmpProxyEn:'Disable',ripEn:'Disable',
+    algFtp:'Enable',algH323:'Enable',algL2tp:'Enable',algSip:'Enable',algPptp:'Enable',
+    ipfDefault:'Allow',macfDefault:'Allow',
+    pfEn:'1',pfApp:'Active Worlds',
+    urlBlock:'Disable',domBlock:'Disable',dmz:'Disable',dmzIp:'0.0.0.0',
+    aclCap:'Enable',aclEn:'1',aclIf:'WAN',aclStart:'',aclEnd:'',svcHttp:'1',svcPing:'1',svcFtp:'0',svcSsh:'0',svcTelnet:'0',svcTftp:'0',
+    trUrl:'http://tr069.shatel.ir:9675',trUser:'admin',trPass:'admin',trInform:'Enabled',trInterval:'3600',
+    voipProxyAddr:'voice.shatel.ir',voipProxyPort:'5060',voipNumber:'',voipDispName:'',voipLoginId:'',voipPass:'',voipRegExpire:'3600',voipSipDscp:'24',voipRtpDscp:'46',
+    qos:'Disable',oldPass:'',newPass:'',confPass:'',passUser:'admin',
+    pingHost:'',trHost:'google.com',
+    aclList:[],wlAcl:[],pfList:[],urlList:[],domList:[],ddnsList:[],ipfList:[],macfList:[],pptpList:[],l2tpList:[]
+  };
+  for(var k in d) if(!(k in S)) S[k]=d[k];
+}
+defaults();
+function persist(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2200)}
+function fr(label,inner,wide){return '<div class="frow"><div class="flabel'+(wide?' wide':'')+'">'+label+'</div><div>'+inner+'</div></div>'}
+function inp(k,cls){return '<input type="text" data-key="'+k+'" class="'+(cls||'')+'" value="'+esc(S[k])+'">'}
+function pw(k){return '<input type="password" data-key="'+k+'" value="'+esc(S[k])+'">'}
+function sel(k,opts){var h='<select data-key="'+k+'">';opts.forEach(function(o){h+='<option'+(S[k]===o?' selected':'')+'>'+esc(o)+'</option>'});return h+'</select>'}
+function chk(k,label){return '<label style="font-weight:normal"><input type="checkbox" data-key="'+k+'"'+(S[k]==='1'?' checked':'')+'> '+label+'</label>'}
+function rad(k,opts){var h='<span class="radios">';opts.forEach(function(o){h+='<label><input type="radio" name="'+k+'" data-key="'+k+'" value="'+esc(o)+'"'+(S[k]===o?' checked':'')+'> '+esc(o)+'</label>'});return h+'</span>'}
+function btn(label,fn,dis){return '<button class="btn" onclick="'+fn+'"'+(dis?' disabled':'')+'>'+label+'</button>'}
+function kv(sec,rows){var h='<table class="gt"><tr><th class="sec" colspan="2">'+sec+'</th></tr>';rows.forEach(function(r){h+='<tr><td class="k">'+r[0]+'</td><td>'+r[1]+'</td></tr>'});return h+'</table>'}
+function cols(sec,headers,rows){var h='<table class="gt"><tr><th class="sec" colspan="'+headers.length+'">'+sec+'</th></tr><tr>';headers.forEach(function(c){h+='<th class="col">'+c+'</th>'});h+='</tr>';if(!rows.length){h+='<tr><td colspan="'+headers.length+'" style="text-align:center;color:#888">&nbsp;</td></tr>'}rows.forEach(function(r){h+='<tr>';r.forEach(function(c){h+='<td>'+c+'</td>'});h+='</tr>'});return h+'</table>'}
+function title(t,d){return '<h1 class="ptitle">'+t+'</h1>'+(d?'<p class="pdesc">'+d+'</p>':'')+'<hr class="sep">'}
+function pbar(pct){return '<span style="display:inline-block;width:120px;height:12px;background:#e0e0e0;border:1px solid #bbb;vertical-align:middle"><span style="display:block;height:100%;width:'+pct+'%;background:#d32f2f"></span></span> '+pct+'%'}
+function collect(){document.querySelectorAll('#page [data-key]').forEach(function(el){var k=el.getAttribute('data-key');if(el.type==='checkbox')S[k]=el.checked?'1':'0';else if(el.type==='radio'){if(el.checked)S[k]=el.value}else S[k]=el.value})}
+function apply(msg){collect();persist();toast(msg||'تنظیمات اعمال شد (Apply Changes)')}
+function applyRender(msg){apply(msg);render()}
+
+/* ---- 3-level navigation: main (left) -> sub (left indented) -> horizontal tab ---- */
+var MAINS=['Status','WAN','LAN','WLAN','Services','VoIP','Advance','Diagnostics','Admin','Statistics','Reboot'];
+var WL_TABS=['Basic','Advanced','Security','Access Control','Associated Clients','Site Survey','WPS','Status'];
+function navModel(){
+  return {
+    'Status':[['',['Device','IPv6','PON','LAN Port','VoIP','WiFi_5G','WiFi_2.4G','TR069']]],
+    'WAN':[['',['PON WAN','PPTP','L2TP']]],
+    'LAN':[['Lan',['Interface','DHCP','UserList','PortBaseFilter','Address Reservation']]],
+    'WLAN':[['WiFi_5G',WL_TABS],['WiFi_2.4G',WL_TABS],['Easymesh',['Easymesh']]],
+    'Services':[['Service',['NAT','DDNS','UPnP','IGMP Proxy','RIP','File Sharing']],['Firewall',['ALG','IP Filtering','MAC Filtering','Port Forwarding','URL Blocking','Domain Blocking','Parental Control','DMZ']]],
+    'VoIP':[['',['Port1','Advance','Dial plan','Tone','Network','Call History','Register Status']]],
+    'Advance':[['ARP Table',['ARP Table']],['IP QoS',['QoS Policy','QoS Classification','Traffic Shaping']],['Routing',['Routing']]],
+    'Diagnostics':[['',['Ping','Tracert']]],
+    'Admin':[['',['ACL','ACS','Password','Firmware Upgrade','Backup/Restore','Time Zone','TR-069','Logout']]],
+    'Statistics':[['',['Statistics']]],
+    'Reboot':[['',['Reboot']]]
+  };
+}
+var curMain='Status',curSub='',curTab='Device';
+
+/* ---- pages ---- */
+var P={};
+P['Status||Device']=function(){
+  var bridged=S.chanMode==='Bridged';
+  return title('Device Information','This page shows the current status and some basic settings of the device.')
+  +kv('Device Information',[['Model Name','SA976V'],['PON SN','HWTC9806A560'],['System Up Time','42 min'],['Firmware Version','V4.0.0-251216'],['CPU Usage',pbar(3)],['Memory Usage',pbar(39)],['DNS Servers','85.15.1.14, 85.15.1.15'],['IPv4 Gateway','ppp0'],['IPv6 Gateway','']])
+  +kv('LAN Configuration',[['IP Address',esc(S.lanIp)],['Subnet Mask',esc(S.lanMask)],['DHCP Server',S.dhcpMode==='DHCP Server'?'Enabled':'Disabled'],['MAC Address','E0A49806A560']])
+  +cols('WAN Configuration',['Interface','VLAN','MAC','Service Type','Protocol','IP Address','Gateway','Status'],
+    [['ppp0_nas0_0',S.enVlan==='1'?esc(S.vlanId):'0','e0:a4:98:06:a5:61',esc(S.connType),esc(S.chanMode),bridged?'':'151.239.21.253',bridged?'':'85.15.16.164',bridged?'down':'up 00:38:32 '+btn('Disconnect','toast("Disconnect")')]])
+  +'<div class="btnrow">'+btn('Refresh','render()')+'</div>';
+};
+P['Status||IPv6']=function(){return title('IPv6 Status','This page shows the current IPv6 status.')+kv('IPv6 Configuration',[['IPv6','Disabled'],['IPv6 Address',''],['IPv6 Prefix Length','0'],['IPv6 Default Gateway',''],['IPv6 DNS','']])};
+P['Status||PON']=function(){
+  return title('PON Status','This page shows the current system status of PON.')
+  +kv('PON Status',[['Temperature','38.500000 C'],['Voltage','3.320000 V'],['Tx Power','2.215000 dBm'],['Rx Power','-19.450000 dBm'],['Bias Current','11.200000 mA'],['Serial Number','HWTC9806A560']])
+  +kv('Registered Status',[['Registered Status','Registered']])
+  +kv('GPON Status',[['ONU State','O5'],['ONU ID','3'],['LOID Status','Initial Status']])
+  +'<div class="btnrow">'+btn('Refresh','render()')+'</div>';
+};
+P['Status||LAN Port']=function(){return title('LAN Port Status','This page shows the current status of the LAN ports.')+cols('LAN Port',['Port','Link Status','Speed','Duplex'],[['LAN1','Up','1000Mbps','Full'],['LAN2','Down','--','--'],['LAN3','Down','--','--'],['LAN4','Down','--','--']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+P['Status||VoIP']=function(){return title('VoIP Status','This page shows the current register status of VoIP.')+kv('Port1 Status',[['Port','Port1'],['Register Status',S.voipNumber?'Registered':'Unregistered'],['Proxy',esc(S.voipProxyAddr)],['Number',esc(S.voipNumber)||'--']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+P['Status||WiFi_5G']=function(){return title('WiFi 5G Status','This page shows the WLAN 5G current status.')+kv('WLAN 5G Configuration',[['Mode',esc(S.wlMode0)],['Band','5 GHz'],['SSID',esc(S.ssid0)],['Channel',S.channel0==='Auto'?'36':esc(S.channel0)],['Encryption',esc(S.enc0)],['BSSID','e0:a4:98:06:a5:62'],['Associated Clients','0']])};
+P['Status||WiFi_2.4G']=function(){return title('WiFi 2.4G Status','This page shows the WLAN 2.4G current status.')+kv('WLAN 2.4G Configuration',[['Mode',esc(S.wlMode1)],['Band','2.4 GHz'],['SSID',esc(S.ssid1)],['Channel',S.channel1==='Auto'?'10':esc(S.channel1)],['Encryption',esc(S.enc1)],['BSSID','e0:a4:98:06:a5:63'],['Associated Clients','0']])};
+P['Status||TR069']=function(){return title('TR069 Status','This page shows the current tr69 status.')+kv('TR069 Status',[['Inform State','Inform success'],['ACS connect request state','ACS connection successfully']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+P['WAN||PON WAN']=function(){
+  var bridged=S.chanMode==='Bridged';
+  var h=title('PON WAN','This page is used to configure the parameters for PON/WAN')
+  +cols('WAN Configuration',['Select','Interface','VLAN ID','MAC','Connection Type','Protocol','IP Address','Gateway'],[['<input type="radio" name="wanRow" checked>','ppp0_nas0_0',S.enVlan==='1'?esc(S.vlanId):'0','e0:a4:98:06:a5:61',esc(S.connType),esc(S.chanMode),bridged?'':'151.239.21.253',bridged?'':'85.15.16.164']])
+  +fr('Select:',sel('wanSel',['ppp0_nas0_0','new link']))
+  +fr('Enable VLAN:',chk('enVlan',''))
+  +fr('VLAN ID:',inp('vlanId','short'))
+  +fr('802.1p:',sel('dot1p',['','0','1','2','3','4','5','6','7']))
+  +fr('Multicast Vlan ID: [1-4095]:',inp('mvlanId','short'),true)
+  +fr('Connection Mode:',sel('chanMode',['PPPoE','Bridged','IPoE']))
+  +fr('Enable NAPT:',chk('napt',''))
+  +fr('Enable WAN:',rad('wanEn',['Enable','Disable']))
+  +fr('Service Type:',sel('connType',['VOICE_INTERNET_TR069','INTERNET_TR069','INTERNET','TR069','VOIP']))
+  +fr('MTU: [1280-1492]:',inp('mtu','short'))
+  +fr('Enable IGMP-Proxy:',chk('igmpProxy',''))
+  +fr('Enable MLD-Proxy:',chk('mldProxy',''))
+  +fr('IP Protocol:',sel('ipProto',['IPv4/IPv6','IPv4','IPv6']));
+  if(!bridged){h+='<table class="gt"><tr><th class="sec">PPP Settings</th></tr></table>'
+    +fr('UserName:',inp('pppUser'))
+    +fr('Password:',pw('pppPass')+' '+chk('_showPpp','Show Password'))
+    +fr('IP Acquisition Mode:',sel('pppType',['Continuous','Connect on Demand','Manual']))
+    +fr('Idle Time (sec):',inp('idleTime','short'))
+    +fr('Authentication Method:',sel('authMethod',['AUTO','PAP','CHAP','MS-CHAP']))
+    +fr('AC-Name:',inp('acName'))
+    +fr('Service-Name:',inp('svcName'));}
+  h+='<table class="gt"><tr><th class="sec">IPv6 WAN Setting</th></tr></table>'
+  +fr('Address Mode:',sel('v6AddrMode',['Stateless DHCPv6(SLAAC)','Stateful DHCPv6','Manual']))
+  +fr('Prefix Acquisition Mode:',chk('v6Pd','DHCPv6-PD'))
+  +fr('Request DNS:',rad('v6ReqDns',['on','off']))
+  +fr('Primary IPv6 DNS:',inp('v6Dns1'))
+  +fr('Secondary IPv6 DNS:',inp('v6Dns2'))
+  +'<div class="subhead">Port Binding:</div>'
+  +'<div class="frow"><span class="checks">'+chk('pmLan1','LAN_1')+chk('pmLan2','LAN_2')+chk('pmLan3','LAN_3')+chk('pmLan4','LAN_4')+chk('pmWlan0','WLAN0')+chk('pmWlan1','WLAN1')+'</span></div>'
+  +'<div class="btnrow">'+btn('Apply Changes','applyRender()')+btn('Delete','toast("Delete")')+'</div>';
+  return h;
+};
+P['WAN||PPTP']=function(){var rows=S.pptpList.map(function(r,i){return ['<input type="checkbox" data-ppt="'+i+'">',esc(r.iface),esc(r.server)]});return title('PPTP VPN','This page is used to configure the parameters for PPTP mode VPN.')+fr('PPTP VPN:',rad('pptpEn',['Disable','Enable']))+fr('Server:',inp('pptpServer'))+fr('UserName:',inp('pptpUser'))+fr('Password:',pw('pptpPass'))+cols('PPTP Table',['Select','Interface','Server'],rows)+'<div class="btnrow">'+btn('Apply Changes','pptpApply()')+btn('Delete Selected','pptpDel()')+'</div>'};
+P['WAN||L2TP']=function(){var rows=S.l2tpList.map(function(r,i){return ['<input type="checkbox" data-l2t="'+i+'">',esc(r.iface),esc(r.server)]});return title('L2TP VPN','This page is used to configure the parameters for L2TP mode VPN.')+fr('L2TP VPN:',rad('l2tpEn',['Disable','Enable']))+fr('Server:',inp('l2tpServer'))+fr('UserName:',inp('l2tpUser'))+fr('Password:',pw('l2tpPass'))+cols('L2TP Table',['Select','Interface','Server'],rows)+'<div class="btnrow">'+btn('Apply Changes','l2tpApply()')+btn('Delete Selected','l2tpDel()')+'</div>'};
+P['LAN|Lan|Interface']=function(){return title('LAN Interface Settings','This page is used to configure the LAN interface of your Device.')+fr('InterfaceName:','<b>br0</b>')+fr('IP Address:',inp('lanIp'))+fr('Subnet Mask:',inp('lanMask'))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['LAN|Lan|DHCP']=function(){
+  var h=title('DHCP Settings','This page is used to configure DHCP Server and DHCP Relay.')
+  +fr('DHCP Work Mode:',rad('dhcpMode',['NONE','DHCP Relay','DHCP Server','DHCP Client']))
+  +'<p class="note"><b>LAN IP Address: '+esc(S.lanIp)+'&nbsp;&nbsp;&nbsp;Subnet Mask: '+esc(S.lanMask)+'</b></p>'
+  +fr('IP Pool Range:',inp('poolA','mid')+' - '+inp('poolB','mid')+' '+btn('Show Client','showClients()'))
+  +fr('Subnet Mask:',inp('dhcpMask'))
+  +fr('Lease Time:',inp('lease','short')+' <span class="note">seconds (-1 indicates an infinite lease)</span>',true)
+  +fr('DomainName:',inp('domain'))
+  +fr('Gateway Address:',inp('gw'))
+  +fr('DNS option:',rad('dnsOpt',['Use DNS Proxy','Set Manually','From Default Route WAN']));
+  if(S.dnsOpt==='Set Manually')h+=fr('DNS1:',inp('dns1'))+fr('DNS2:',inp('dns2'))+fr('DNS3:',inp('dns3'));
+  h+='<div class="btnrow">'+btn('Apply Changes','applyRender()')+'</div>';return h;
+};
+P['LAN|Lan|UserList']=function(){return title('User List','This table shows a list of learned MAC addresses.')+cols('ARP Table',['IP Address','MAC Address'],[['192.168.1.33','b0-60-88-c1-e5-58']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+P['LAN|Lan|PortBaseFilter']=function(){return title('Port-Based Filter','This page is used to configure port-based DHCP filter.')+fr('Port-Based Filter:',rad('_pbf',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['LAN|Lan|Address Reservation']=function(){return title('Address Reservation','This page is used to reserve IP addresses for specific MAC addresses.')+fr('MAC Address:','<input type="text" class="mid">')+fr('IP Address:','<input type="text" class="mid">')+cols('Reservation Table',['Select','MAC Address','IP Address'],[])+'<div class="btnrow">'+btn('Add','toast("Add")')+btn('Delete Selected','toast("Delete Selected")')+'</div>'};
+/* WLAN dual band */
+function wlBand(){return curSub==='WiFi_5G'?'0':'1'}
+function wlBasic(b){var is5=b==='0';var chans=is5?['Auto','36','40','44','48','149','153','157','161','165']:['Auto','1','2','3','4','5','6','7','8','9','10','11'];
+  return title('WLAN Basic Settings','This page is used to configure the parameters for WLAN clients.')
+  +'<div class="frow">'+chk('wlDisable'+b,'Disable WLAN Interface')+'</div>'
+  +fr('Band:','<b>'+(is5?'5 GHz':'2.4 GHz')+'</b>')
+  +fr('Mode:',sel('wlMode'+b,['AP','Client','AP + Client']))
+  +fr('SSID:',inp('ssid'+b))
+  +fr('Channel Width:',sel('chWidth'+b,is5?['80MHz','40MHz','20MHz']:['40MHz','20MHz']))
+  +fr('Channel Number:',sel('channel'+b,chans))
+  +fr('Radio Power (%):',sel('radioPower'+b,['100%','70%','50%','35%','15%']))
+  +fr('Associated Clients:',btn('Show Active WLAN Clients','showClients()'))
+  +'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>';}
+function wlAdv(b){return title('WLAN Advanced Settings','These settings are only for more technically advanced users.')
+  +fr('Beacon Interval:','<input type="text" class="short" value="100"> (20-1024 ms)')
+  +fr('DTIM Period:','<input type="text" class="short" value="1"> (1-255)')
+  +fr('Data Rate:',sel('_dr'+b,['Auto','Best','1Mbps','54Mbps']))
+  +fr('Preamble Type:',rad('_pre'+b,['Long Preamble','Short Preamble']))
+  +fr('Broadcast SSID:',rad('_bssid'+b,['Enabled','Disabled']))
+  +fr('Client Isolation:',rad('_iso'+b,['Disabled','Enabled']))
+  +fr('Aggregation:',rad('_agg'+b,['Disabled','Enabled']))
+  +fr('Short GI:',rad('_sgi'+b,['Disabled','Enabled']))
+  +fr('TX beamforming:',rad('_txbf'+b,['Disabled','Enabled']))
+  +fr('MU MIMO:',rad('_mimo'+b,['Disabled','Enabled']))
+  +fr('WMM Support:',rad('_wmm'+b,['Disabled','Enabled']))
+  +'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>';}
+function wlSec(b){return title('WLAN Security Settings','This page allows you setup the WLAN security.')
+  +fr('SSID Type:','<b>Root AP - '+esc(S['ssid'+b])+'</b>')
+  +fr('Encryption:',sel('enc'+b,['None','WEP','WPA Mixed','WPA2 Mixed','WPA2','WPA']))
+  +fr('WPA Cipher Suite:','<span class="checks">'+chk('wpaTkip','TKIP')+chk('wpaAes','AES')+'</span>')
+  +fr('WPA2 Cipher Suite:','<span class="checks">'+chk('wpa2Tkip','TKIP')+chk('wpa2Aes','AES')+'</span>')
+  +fr('Group Key Update Timer:',inp('gkTimer'+b,'short'))
+  +fr('Pre-Shared Key Format:',sel('pskFormat',['Passphrase','Hex (64 characters)']))
+  +fr('Pre-Shared Key:','<input type="password" id="pskInp" data-key="psk'+b+'" value="'+esc(S['psk'+b])+'"> '+btn('show password','togglePsk()'))
+  +'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>';}
+function wlAcl(b){var rows=S.wlAcl.map(function(r,i){return [esc(r.mode),esc(r.mac),'<input type="checkbox" data-wla="'+i+'">']});
+  return title('WLAN Access Control','Only those WLAN clients whose MAC addresses are in the access control list will be able to connect.')
+  +fr('Mode:',sel('aclMode'+b,['Disabled','Allowed Listed','Deny Listed'])+' '+btn('Apply Changes','apply()'))
+  +fr('MAC Address:',inp('wlMac')+' <span class="note">(ex. 00E086710502)</span>')
+  +'<div class="btnrow">'+btn('Add','wlAclAdd()')+btn('Reset','render()')+'</div>'
+  +cols('Current Access Control List',['Mode','MAC Address','Select'],rows)
+  +'<div class="btnrow">'+btn('Delete Selected','wlAclDel()')+btn('Delete All','S.wlAcl=[];persist();render()')+'</div>';}
+function wlClients(b){return title('Associated Clients','This page shows the WLAN clients associated to the Access Point.')+cols('Associated Clients',['MAC Address','IP Address','Signal'],[])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'}
+function wlSurvey(b){return title('Wireless Site Survey','This page shows the list of available access points around the device.')+cols('Site Survey',['SSID','BSSID','Channel','Signal','Encryption'],[['Shatel-Fiber-2B41','a4:2b:b0:11:2b:41',b==='0'?'149':'6','62%','WPA2'],['TP-LINK_5E2C','d8:0d:17:aa:5e:2c',b==='0'?'36':'1','38%','WPA2']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'}
+function wlWps(b){return title('Wi-Fi Protected Setup','This page allows you to change the setting for WPS.')
+  +'<div class="frow">'+chk('wpsDisable'+b,'Disable WPS')+'</div>'
+  +fr('WPS Status:','<span class="radios"><label><input type="radio" name="wpsSt" disabled> Configured</label><label><input type="radio" name="wpsSt" disabled> UnConfigured</label></span>')
+  +fr('WPS Type:',rad('_wpsType'+b,['AP PIN','Push Button(PBC)']))
+  +fr('Auto-lock-down state:','Unlocked '+btn('Unlock','',true))
+  +fr('Self-PIN Number:',inp('selfPin'+b,'short')+' '+btn('Regenerate PIN','regenPin()'))
+  +fr('Push Button Configuration:',btn('Start PBC','',true))
+  +'<div class="btnrow">'+btn('Apply Changes','apply()')+btn('Reset','render()')+'</div>'
+  +cols('Current Key Info',['Authentication','Encryption','Key'],[['WPA2-Mixed PSK','TKIP+AES',esc(S['psk'+b])]])
+  +fr('Client PIN Number:',inp('clientPin','short')+' '+btn('Start PIN','',true));}
+function wlStatus(b){return title('WLAN Status','This page shows the WLAN current status.')+kv('WLAN Configuration',[['Mode',esc(S['wlMode'+b])],['Band',b==='0'?'5 GHz':'2.4 GHz'],['SSID',esc(S['ssid'+b])],['Channel',S['channel'+b]==='Auto'?(b==='0'?'36':'10'):esc(S['channel'+b])],['Encryption',esc(S['enc'+b])],['BSSID',b==='0'?'e0:a4:98:06:a5:62':'e0:a4:98:06:a5:63'],['Associated Clients','0']])}
+['0','1'].forEach(function(b){var sub=b==='0'?'WiFi_5G':'WiFi_2.4G';
+  P['WLAN|'+sub+'|Basic']=function(){return wlBasic(b)};
+  P['WLAN|'+sub+'|Advanced']=function(){return wlAdv(b)};
+  P['WLAN|'+sub+'|Security']=function(){return wlSec(b)};
+  P['WLAN|'+sub+'|Access Control']=function(){return wlAcl(b)};
+  P['WLAN|'+sub+'|Associated Clients']=function(){return wlClients(b)};
+  P['WLAN|'+sub+'|Site Survey']=function(){return wlSurvey(b)};
+  P['WLAN|'+sub+'|WPS']=function(){return wlWps(b)};
+  P['WLAN|'+sub+'|Status']=function(){return wlStatus(b)};
+});
+P['WLAN|Easymesh|Easymesh']=function(){return title('EasyMesh','This page is used to configure the EasyMesh feature.')+fr('EasyMesh:',rad('_mesh',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+/* Services */
+P['Services|Service|NAT']=function(){return title('NAT Configuration','This page is used to configure NAT.')+fr('NAT:',rad('_nat',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Services|Service|DDNS']=function(){var rows=S.ddnsList.map(function(r,i){return ['<input type="checkbox" data-ddn="'+i+'">','Enabled',esc(r.host),esc(r.user),'Active']});return title('Dynamic DNS Configuration','This page is used to configure the Dynamic DNS address.')+fr('Enable:',chk('ddnsEn',''))+fr('DDNS Provider:',sel('ddnsProv',['DynDNS.org','TZo','No-IP']))+fr('Hostname:',inp('ddnsHost'))+fr('UserName:',inp('ddnsUser'))+fr('Password:',pw('ddnsPass'))+cols('Dynamic DNS Table',['Select','State','Hostname','UserName','Status'],rows)+'<div class="btnrow">'+btn('Add','ddnsAdd()')+btn('Remove','ddnsDel()')+'</div>'};
+P['Services|Service|UPnP']=function(){return title('UPnP Configuration','This page is used to configure UPnP.')+fr('UPnP:',rad('upnp',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Services|Service|IGMP Proxy']=function(){return title('IGMP Proxy Configuration','This page is used to configure IGMP Proxy.')+fr('IGMP Proxy:',rad('igmpProxyEn',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Services|Service|RIP']=function(){return title('RIP Configuration','This page is used to configure RIP.')+fr('RIP:',rad('ripEn',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Services|Service|File Sharing']=function(){return title('File Sharing','This page is used to configure file sharing (Samba/FTP).')+fr('File Sharing:',rad('_fs',['Disable','Enable']))+fr('Workgroup:','<input type="text" value="WORKGROUP">')+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Services|Firewall|ALG']=function(){var h=title('ALG On-Off Configuration','This page is used to enable/disable ALG services.')+'<table class="gt"><tr><th class="sec" colspan="2">ALG Type</th></tr>';[['ftp','algFtp'],['h323','algH323'],['l2tp','algL2tp'],['sip','algSip'],['pptp','algPptp']].forEach(function(r){h+='<tr><td class="k">'+r[0]+'</td><td>'+rad(r[1],['Enable','Disable'])+'</td></tr>'});h+='</table><div class="btnrow">'+btn('Apply Changes','apply()')+'</div>';return h};
+P['Services|Firewall|IP Filtering']=function(){var rows=S.ipfList.map(function(r,i){return ['<input type="checkbox" data-ipf="'+i+'">',esc(r.proto),esc(r.src),esc(r.dst),esc(r.action)]});return title('IP Filtering','Entries in this table are used to restrict certain types of data packets.')+fr('Default Action:',rad('ipfDefault',['Deny','Allow'])+' '+btn('Apply Changes','apply()'))+fr('Protocol:',sel('_ipfProto',['TCP','UDP','ICMP']))+fr('Source IP:','<input type="text" id="ipfSrc" class="mid">')+fr('Destination IP:','<input type="text" id="ipfDst" class="mid">')+'<div class="btnrow">'+btn('Add','ipfAdd()')+'</div>'+cols('Current Filter Table',['Select','Protocol','Source IP','Destination IP','Action'],rows)+'<div class="btnrow">'+btn('Delete Selected','ipfDel()')+'</div>'};
+P['Services|Firewall|MAC Filtering']=function(){var rows=S.macfList.map(function(r,i){return ['<input type="checkbox" data-mcf="'+i+'">',esc(r.mac)]});return title('MAC Filtering','Entries in this table are used to restrict data packets from your local network.')+fr('Default Action:',rad('macfDefault',['Deny','Allow'])+' '+btn('Apply Changes','apply()'))+fr('MAC Address:','<input type="text" id="macfMac" class="mid">')+'<div class="btnrow">'+btn('Add','macfAdd()')+'</div>'+cols('Current Filter Table',['Select','Source MAC Address'],rows)+'<div class="btnrow">'+btn('Delete Selected','macfDel()')+'</div>'};
+P['Services|Firewall|Port Forwarding']=function(){
+  var rows=S.pfList.map(function(r,i){return ['<input type="checkbox" data-pfr="'+i+'">',esc(r.comment),esc(r.ip),esc(r.proto),esc(r.from)+'-'+esc(r.to),'Enable',esc(r.remoteIp),esc(r.rfrom)+'-'+esc(r.rto),esc(r.iface)]});
+  return title('Port Forwarding','Entries in this table allow you to automatically redirect common network services to a specific machine behind the NAT firewall.')
+  +fr('Port Forwarding:',rad('_pfRadio',['Disable','Enable'])+' '+btn('Apply Changes','apply()'))
+  +fr('Enable:',chk('pfEn',''))
+  +fr('Application:',sel('pfApp',['Active Worlds','HTTP','FTP','SSH','Telnet','SMTP','DNS','Custom']))
+  +'<table class="gt"><tr><th class="col">Comment</th><th class="col">LAN IP</th><th class="col">Start Port</th><th class="col">End Port</th><th class="col">Protocol</th><th class="col">Remote IP</th><th class="col">Start Port</th><th class="col">End Port</th><th class="col">Interface</th></tr>'
+  +'<tr><td><input type="text" id="pfComment" style="width:80px"></td><td><input type="text" id="pfIp" style="width:95px"></td><td><input type="text" id="pfFrom" style="width:50px"></td><td><input type="text" id="pfTo" style="width:50px"></td><td><select id="pfProto" style="min-width:65px"><option>Both</option><option>TCP</option><option>UDP</option></select></td><td><input type="text" id="pfRemoteIp" style="width:85px" value="0.0.0.0"></td><td><input type="text" id="pfRfrom" style="width:50px"></td><td><input type="text" id="pfRto" style="width:50px"></td><td><select id="pfIf" style="min-width:60px"><option>Any</option><option>ppp0_nas0_0</option></select></td></tr></table>'
+  +'<div class="btnrow">'+btn('Add','pfAdd()')+'</div>'
+  +cols('Current Port Forwarding Table',['Select','Comment','Local IP Address','Protocol','LAN Port','Enable','Remote Host','Public Port','Interface'],rows)
+  +'<div class="btnrow">'+btn('Delete Selected','pfDel()')+btn('Delete All','S.pfList=[];persist();render()')+'</div>';
+};
+P['Services|Firewall|URL Blocking']=function(){var rows=S.urlList.map(function(r,i){return ['<input type="checkbox" data-url="'+i+'">',esc(r)]});return title('URL Blocking','This page is used to configure the Blocked FQDN and filtered keyword.')+fr('URL Blocking:',rad('urlBlock',['Disable','Enable'])+' '+btn('Apply Changes','apply()'))+fr('FQDN:','<input type="text" id="fqdnInp"> '+btn('Add','urlAdd()'))+cols('URL Blocking Table',['Select','FQDN'],rows)+'<div class="btnrow">'+btn('Delete Selected','urlDel()')+'</div>'};
+P['Services|Firewall|Domain Blocking']=function(){var rows=S.domList.map(function(r,i){return ['<input type="checkbox" data-dom="'+i+'">',esc(r)]});return title('Domain Blocking','This page is used to configure the Blocked domain name.')+fr('Domain Blocking:',rad('domBlock',['Disable','Enable'])+' '+btn('Apply Changes','apply()'))+fr('Domain:','<input type="text" id="domInp"> '+btn('Add','domAdd()'))+cols('Domain Blocking Table',['Select','Domain'],rows)+'<div class="btnrow">'+btn('Delete Selected','domDel()')+'</div>'};
+P['Services|Firewall|Parental Control']=function(){return title('Parental Control','This page is used to configure parental control rules.')+fr('Parental Control:',rad('_pc',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Services|Firewall|DMZ']=function(){return title('DMZ Configuration','A Demilitarized Zone is used to provide Internet services without sacrificing unauthorized access to its local private network.')+fr('DMZ Host:',rad('dmz',['Disable','Enable']))+fr('DMZ Host IP Address:',inp('dmzIp'))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+/* VoIP */
+P['VoIP||Port1']=function(){return title('VoIP Port1 Configuration','This page is used to configure the SIP account of VoIP Port1.')+fr('Display Name:',inp('voipDispName'))+fr('Number:',inp('voipNumber'))+fr('Login ID:',inp('voipLoginId'))+fr('Password:',pw('voipPass'))+fr('Proxy Addr:',inp('voipProxyAddr'))+fr('Proxy Port:',inp('voipProxyPort','short'))+fr('Reg Expire (sec):',inp('voipRegExpire','short'))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['VoIP||Advance']=function(){return title('VoIP Advanced Config','This page is used to configure the advanced VoIP parameters.')+fr('V.152:',chk('_v152','Enable'))+fr('T.38:',chk('_t38','Enable'))+fr('LEC:',chk('_lec','Enable'))+fr('NLP:',chk('_nlp','Enable'))+fr('VAD:',chk('_vad','Enable'))+fr('CNG:',chk('_cng','Enable'))+fr('Caller ID Mode:',sel('_cid',['DTMF','FSK','ETSI']))+'<div class="btnrow">'+btn('Apply','apply()')+'</div>'};
+P['VoIP||Dial plan']=function(){return title('Dial Plan','This page is used to configure the dial plan.')+fr('Digit Map Enable:',rad('_dmEn',['on','off']))+fr('Digit Map:','<textarea rows="4" cols="50" style="font-family:Arial;font-size:13px;border:1px solid #aaa"></textarea>')+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['VoIP||Tone']=function(){return title('Tone Configuration','This page is used to configure the tone parameters.')+fr('Dial Tone:','<input type="text" class="mid" value="350+440">')+fr('Busy Tone:','<input type="text" class="mid" value="480+620">')+fr('Country:',sel('_tone',['Iran','USA','UK']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['VoIP||Network']=function(){return title('DSCP Flag','')+fr('SIP DSCP:',inp('voipSipDscp','short')+' ( 0~63 )')+fr('RTP DSCP:',inp('voipRtpDscp','short')+' ( 0~63 )')+'<div class="btnrow">'+btn('Apply','apply()')+'</div>'};
+P['VoIP||Call History']=function(){return title('Call History','This page shows the call history of VoIP.')+cols('Call History',['No.','Type','Number','Start Time','Duration'],[])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+P['VoIP||Register Status']=function(){return title('Register Status','This page shows the SIP register status.')+cols('Register Status',['Port','Number','Proxy','Register Status'],[['Port1',esc(S.voipNumber)||'--',esc(S.voipProxyAddr),S.voipNumber?'Registered':'Unregistered']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+/* Advance */
+P['Advance|ARP Table|ARP Table']=function(){return title('ARP Table','This table shows a list of learned MAC addresses.')+cols('ARP Table',['IP Address','MAC Address'],[['192.168.1.33','b0-60-88-c1-e5-58']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+P['Advance|IP QoS|QoS Policy']=function(){return title('IP QoS Configuration','')+fr('IP QoS:',rad('qos',['Disable','Enable']))+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Advance|IP QoS|QoS Classification']=function(){return title('QoS Classification','This page is used to configure QoS classification rules.')+fr('Protocol:',sel('_qcProto',['Any','TCP','UDP','ICMP']))+fr('Source IP:','<input type="text" class="mid">')+fr('Priority:',sel('_qcPrio',['1','2','3','4','5','6','7','8']))+cols('Classification Table',['Select','Protocol','Source IP','Priority'],[])+'<div class="btnrow">'+btn('Add','toast("Add")')+'</div>'};
+P['Advance|IP QoS|Traffic Shaping']=function(){return title('Traffic Shaping','This page is used to configure the traffic shaping parameters.')+cols('QoS Bandwidth Config',['Interface','Direction','Rate (Kbps)'],[['ppp0_nas0_0','Upstream','10240'],['ppp0_nas0_0','Downstream','102400']])+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Advance|Routing|Routing']=function(){return title('Routing Configuration','This page is used to configure the routing information.')+fr('Destination:','<input type="text" class="mid">')+fr('Subnet Mask:','<input type="text" class="mid">')+fr('Next Hop:','<input type="text" class="mid">')+cols('Static Route Table',['Select','Destination','Subnet Mask','Next Hop'],[])+'<div class="btnrow">'+btn('Add Route','toast("Add Route")')+'</div>'};
+/* Diagnostics */
+P['Diagnostics||Ping']=function(){return title('Ping Diagnostics','This page is used to send ICMP ECHO_REQUEST packets to network host.')+fr('Host Address:','<input type="text" id="pingHost">')+'<div class="btnrow">'+btn('Go','doPing()')+'</div><div class="pingout hidden" id="pingOut"></div>'};
+P['Diagnostics||Tracert']=function(){return title('Traceroute Diagnostics','This page is used to print the route packets trace to network host.')+fr('Host Address:',inp('trHost'))+'<div class="btnrow">'+btn('Go','doTracert()')+'</div><div class="pingout hidden" id="trOut"></div>'};
+/* Admin */
+P['Admin||ACL']=function(){
+  var rows=[['<input type="checkbox">','Enable','LAN','192.168.1.0-192.168.1.255','any','--'],['<input type="checkbox">','Enable','WAN','N/A','web','80']];
+  S.aclList.forEach(function(r,i){rows.push(['<input type="checkbox" data-acl="'+i+'">','Enable',esc(r.iface),esc(r.start),'any','--'])});
+  return title('ACL Configuration','This page is used to configure the IP Address for Access Control List.')
+  +fr('ACL Capability:',rad('aclCap',['Disable','Enable']))
+  +fr('Enable:',chk('aclEn',''))
+  +fr('Interface:',sel('aclIf',['WAN','LAN']))
+  +fr('Start IP Address:',inp('aclStart'))
+  +fr('End IP Address:',inp('aclEnd'))
+  +'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'
+  +'<table class="gt"><tr><th class="col">ServiceName</th><th class="col">LAN</th><th class="col">WAN Port</th></tr>'
+  +'<tr><td>FTP</td><td>'+chk('svcFtp','')+'</td><td>21</td></tr>'
+  +'<tr><td>HTTP</td><td>'+chk('svcHttp','')+'</td><td>80</td></tr>'
+  +'<tr><td>SSH</td><td>'+chk('svcSsh','')+'</td><td>22</td></tr>'
+  +'<tr><td>PING</td><td>'+chk('svcPing','')+'</td><td><input type="text" class="short"></td></tr></table>'
+  +'<div class="btnrow">'+btn('Add','aclAdd()')+'</div>'
+  +cols('ACL Table',['Select','State','Interface','IP Address','Services','Port'],rows)
+  +'<div class="btnrow">'+btn('Delete Selected','aclDel()')+'</div>';
+};
+P['Admin||ACS']=function(){return title('TR-069 Configuration','This page is used to configure the TR-069 CPE.')+fr('URL:',inp('trUrl'))+fr('UserName:',inp('trUser'))+fr('Password:',inp('trPass'))+fr('Periodic Inform:',rad('trInform',['Disabled','Enabled']))+fr('Periodic Inform Interval:',inp('trInterval','short'))+'<div class="btnrow">'+btn('Apply','apply()')+'</div>'};
+P['Admin||Password']=function(){return title('Password Configuration','This page is used to set the account to access the web server.')+fr('UserName:',sel('passUser',['admin','user']))+fr('Old Password:',pw('oldPass'))+fr('New Password:',pw('newPass'))+fr('Confirmed Password:',pw('confPass'))+'<div class="btnrow">'+btn('Apply Changes','doPassword()')+'</div>'};
+P['Admin||Firmware Upgrade']=function(){return title('Firmware Upgrade','This page allows you upgrade the firmware to the newer version. Please note that do not power off the device during the upload.')+'<div class="frow"><input type="file" id="fwFile" style="font-size:13px"> '+btn('Upgrade','doUpgrade()')+'</div><div class="pingout hidden" id="upOut" style="background:#fff;color:#000;border:1px solid #ccc;font-family:Tahoma,sans-serif;direction:rtl"></div>'};
+P['Admin||Backup/Restore']=function(){return title('Backup and Restore Settings','This page allows you to backup current settings to a file or restore the settings from the file.')+fr('Backup Settings to File:',btn('Backup...','doBackup()'),true)+fr('Restore Settings from File:','<input type="file" id="restoreFile" style="font-size:13px"> '+btn('Restore','doRestore()'),true)+fr('Reset Settings to Default:',btn('Reset','doFactory()'),true)};
+P['Admin||Time Zone']=function(){return title('Time Zone Configuration','This page is used to configure the system time and NTP servers.')+fr('Time Zone:',sel('_tz',['GMT+03:30 Tehran','GMT+00:00 Greenwich']))+fr('NTP Server 1:','<input type="text" value="pool.ntp.org">')+'<div class="btnrow">'+btn('Apply Changes','apply()')+'</div>'};
+P['Admin||TR-069']=function(){return P['Admin||ACS']()};
+P['Admin||Logout']=function(){return title('Logout','This page is used to logout the web server of your Device.')+fr('Logout:',btn('Logout','doLogout()'))};
+P['Statistics||Statistics']=function(){return title('Statistics','This page shows the packet statistics of the interfaces.')+cols('Interface Statistics',['Interface','Received Packets','Received Bytes','Transmitted Packets','Transmitted Bytes'],[['br0','18452','2,418,332','15210','9,872,441'],['ppp0_nas0_0','12043','8,214,506','9871','1,204,338'],['wlan0','6211','812,442','5044','3,214,990']])+'<div class="btnrow">'+btn('Refresh','render()')+'</div>'};
+P['Reboot||Reboot']=function(){return title('Reboot','This page is used to reboot your system.')+fr('Reboot:',btn('Reboot','doReboot()'))+'<div class="pingout hidden" id="rbOut" style="background:#fff;color:#000;border:1px solid #ccc;font-family:Tahoma,sans-serif;direction:rtl"></div>'};
+
+/* ---- actions ---- */
+function showClients(){toast('کلاینت‌های فعال: 192.168.1.33 (b0-60-88-c1-e5-58)')}
+function togglePsk(){var i=document.getElementById('pskInp');i.type=i.type==='password'?'text':'password'}
+function regenPin(){var b=wlBand();S['selfPin'+b]=String(Math.floor(10000000+Math.random()*89999999));persist();render();toast('PIN جدید تولید شد')}
+function wlAclAdd(){collect();var m=(S.wlMac||'').trim();if(!m){toast('MAC Address را وارد کنید');return}S.wlAcl.push({mode:S['aclMode'+wlBand()],mac:m});S.wlMac='';persist();render()}
+function wlAclDel(){var keep=[];S.wlAcl.forEach(function(r,i){var c=document.querySelector('[data-wla="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.wlAcl=keep;persist();render()}
+function pptpApply(){collect();if(S.pptpEn==='Enable'&&S.pptpServer)S.pptpList.push({iface:'pptp0',server:S.pptpServer});persist();render();toast('تنظیمات اعمال شد')}
+function pptpDel(){var keep=[];S.pptpList.forEach(function(r,i){var c=document.querySelector('[data-ppt="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.pptpList=keep;persist();render()}
+function l2tpApply(){collect();if(S.l2tpEn==='Enable'&&S.l2tpServer)S.l2tpList.push({iface:'l2tp0',server:S.l2tpServer});persist();render();toast('تنظیمات اعمال شد')}
+function l2tpDel(){var keep=[];S.l2tpList.forEach(function(r,i){var c=document.querySelector('[data-l2t="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.l2tpList=keep;persist();render()}
+function ddnsAdd(){collect();if(!S.ddnsHost){toast('Hostname را وارد کنید');return}S.ddnsList.push({host:S.ddnsHost,user:S.ddnsUser});persist();render()}
+function ddnsDel(){var keep=[];S.ddnsList.forEach(function(r,i){var c=document.querySelector('[data-ddn="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.ddnsList=keep;persist();render()}
+function ipfAdd(){var s=document.getElementById('ipfSrc').value,d=document.getElementById('ipfDst').value;collect();S.ipfList.push({proto:S._ipfProto||'TCP',src:s||'Any',dst:d||'Any',action:'Deny'});persist();render()}
+function ipfDel(){var keep=[];S.ipfList.forEach(function(r,i){var c=document.querySelector('[data-ipf="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.ipfList=keep;persist();render()}
+function macfAdd(){var m=document.getElementById('macfMac').value.trim();if(!m){toast('MAC Address را وارد کنید');return}S.macfList.push({mac:m});persist();render()}
+function macfDel(){var keep=[];S.macfList.forEach(function(r,i){var c=document.querySelector('[data-mcf="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.macfList=keep;persist();render()}
+function pfAdd(){var ip=document.getElementById('pfIp').value.trim();if(!ip){toast('LAN IP را وارد کنید');return}S.pfList.push({comment:document.getElementById('pfComment').value,ip:ip,from:document.getElementById('pfFrom').value,to:document.getElementById('pfTo').value,proto:document.getElementById('pfProto').value,remoteIp:document.getElementById('pfRemoteIp').value,rfrom:document.getElementById('pfRfrom').value,rto:document.getElementById('pfRto').value,iface:document.getElementById('pfIf').value});persist();render()}
+function pfDel(){var keep=[];S.pfList.forEach(function(r,i){var c=document.querySelector('[data-pfr="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.pfList=keep;persist();render()}
+function urlAdd(){var v=document.getElementById('fqdnInp').value.trim();if(!v){toast('FQDN را وارد کنید');return}S.urlList.push(v);persist();render()}
+function urlDel(){var keep=[];S.urlList.forEach(function(r,i){var c=document.querySelector('[data-url="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.urlList=keep;persist();render()}
+function domAdd(){var v=document.getElementById('domInp').value.trim();if(!v){toast('Domain را وارد کنید');return}S.domList.push(v);persist();render()}
+function domDel(){var keep=[];S.domList.forEach(function(r,i){var c=document.querySelector('[data-dom="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.domList=keep;persist();render()}
+function aclAdd(){collect();if(!S.aclStart){toast('Start IP Address را وارد کنید');return}S.aclList.push({iface:S.aclIf,start:S.aclStart});persist();render()}
+function aclDel(){var keep=[];S.aclList.forEach(function(r,i){var c=document.querySelector('[data-acl="'+i+'"]');if(!c||!c.checked)keep.push(r)});S.aclList=keep;persist();render()}
+function doPassword(){collect();if(S.newPass!==S.confPass){toast('New Password و Confirmed Password یکسان نیستند');return}if(!S.newPass){toast('New Password را وارد کنید');return}S.oldPass='';S.newPass='';S.confPass='';persist();render();toast('رمز عبور تغییر کرد')}
+function doReboot(){var o=document.getElementById('rbOut');o.classList.remove('hidden');o.textContent='در حال راه‌اندازی مجدد دستگاه… (شبیه‌سازی)';setTimeout(function(){o.textContent='دستگاه با موفقیت راه‌اندازی شد. (شبیه‌سازی)';render()},2500)}
+function doBackup(){var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sa976v-config.json';a.click();toast('فایل پشتیبان دانلود شد')}
+function doRestore(){var f=document.getElementById('restoreFile');if(!f.files.length){toast('ابتدا فایل را انتخاب کنید');return}var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);for(var k in d)S[k]=d[k];persist();render();toast('تنظیمات بازیابی شد')}catch(e){toast('فایل نامعتبر است')}};r.readAsText(f.files[0])}
+function doFactory(){if(!confirm('Reset Settings to Default?'))return;var lvl=S._level;localStorage.removeItem(LS);S={};S._level=lvl;defaults();persist();render();toast('دستگاه به تنظیمات کارخانه بازگشت (شبیه‌سازی)')}
+function doUpgrade(){var f=document.getElementById('fwFile');var o=document.getElementById('upOut');if(!f.files.length){toast('ابتدا فایل فریمور را انتخاب کنید');return}o.classList.remove('hidden');o.textContent='در حال ارسال فایل به دستگاه… دستگاه را خاموش نکنید. (شبیه‌سازی)';setTimeout(function(){o.textContent='آپگرید با موفقیت انجام شد. نسخه: V4.0.0-251216 (شبیه‌سازی)';toast('آپگرید کامل شد')},3000)}
+function doPing(){var h=document.getElementById('pingHost').value.trim();var o=document.getElementById('pingOut');if(!h){toast('Host Address را وارد کنید');return}o.classList.remove('hidden');o.textContent='PING '+h+' : 56 data bytes\n';var i=0,t=setInterval(function(){if(i>=4){clearInterval(t);o.textContent+='\n--- '+h+' ping statistics ---\n4 packets transmitted, 4 packets received, 0% packet loss\nround-trip min/avg/max = 12.4/18.7/26.3 ms';return}o.textContent+='64 bytes from '+h+': seq='+i+' ttl=57 time='+(12+Math.random()*15).toFixed(1)+' ms\n';i++},600)}
+function doTracert(){collect();var h=S.trHost||'google.com';var o=document.getElementById('trOut');o.classList.remove('hidden');o.textContent='traceroute to '+h+', 30 hops max\n';var hops=['192.168.1.1','172.18.104.10','84.241.0.1','78.38.245.1',h],i=0;var t=setInterval(function(){if(i>=hops.length){clearInterval(t);o.textContent+='\nTrace complete.';return}var line=(i+1)+'  ';for(var j=0;j<3;j++)line+=(5+i*8+Math.random()*10).toFixed(1)+' ms  ';o.textContent+=line+hops[i]+'\n';i++},700)}
+function doLogout(){S._auth=false;persist();document.getElementById('appView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden');toast('از کنسول خارج شدید')}
+
+/* ---- render ---- */
+function render(){
+  var side=document.getElementById('side');side.innerHTML='';
+  var nm=navModel();
+  MAINS.forEach(function(m){
+    var a=document.createElement('div');a.className='mitem'+(m===curMain?' active':'');a.textContent=m;
+    a.onclick=function(){curMain=m;var subs=nm[m];curSub=subs[0][0];curTab=subs[0][1][0];render()};
+    side.appendChild(a);
+    if(m===curMain){nm[m].forEach(function(sec){
+      if(sec[0]!==''){var si=document.createElement('div');si.className='subitem'+(sec[0]===curSub?' active':'');si.textContent=sec[0];
+        si.onclick=function(){curSub=sec[0];curTab=sec[1][0];render()};side.appendChild(si);}
+    });}
+  });
+  var ht=document.getElementById('htabs');ht.innerHTML='';
+  var subs=nm[curMain];var activeSec=null;
+  subs.forEach(function(sec){if(sec[0]===curSub)activeSec=sec});
+  if(!activeSec)activeSec=subs[0];
+  activeSec[1].forEach(function(t){
+    var b=document.createElement('button');b.className='htab'+(t===curTab?' active':'');b.textContent=t;
+    b.onclick=function(){curTab=t;render()};ht.appendChild(b);
+  });
+  var fn=P[curMain+'|'+curSub+'|'+curTab];
+  document.getElementById('page').innerHTML=fn?fn():title(curTab,'');
+}
+
+/* ---- login ---- */
+function doLogin(){
+  var u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  var ok=(u==='user'&&p==='user')||(u==='admin'&&(p==='ANDLIGHT##$$976'||p==='SURINADMIN##976'));
+  if(!ok){document.getElementById('lerr').textContent='Username یا Password اشتباه است.';return}
+  S._level=u;S._auth=true;persist();
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  curMain='Status';curSub='';curTab='Device';render();
+}
+document.getElementById('loginBtn').onclick=doLogin;
+document.getElementById('lp').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+document.getElementById('logoutBtn').onclick=doLogout;
+if(S._auth){document.getElementById('loginView').classList.add('hidden');document.getElementById('appView').classList.remove('hidden');render()}
+</script>
+</body>
+</html>
