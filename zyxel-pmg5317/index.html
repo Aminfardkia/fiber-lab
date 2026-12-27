@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZyXEL PMG5317-T20B</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#222;background:#2f6db3;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+/* ---------- header ---------- */
+#hdr{flex:0 0 58px;background:linear-gradient(90deg,#2e8bc0 0%,#1a6aa8 45%,#004080 100%);display:flex;align-items:center;padding:0 18px;color:#fff;position:relative;z-index:40}
+#hdr .logo{font-size:26px;font-weight:bold;letter-spacing:1px;font-style:italic}
+#hdr .model{font-size:14px;margin-left:12px;opacity:.95;align-self:flex-end;padding-bottom:12px}
+#hdr .right{margin-left:auto;display:flex;align-items:center;gap:18px}
+#langSel{background:#fff;color:#333;border:1px solid #9bb;border-radius:3px;padding:3px 6px;font-size:12px}
+.hlink{display:flex;align-items:center;gap:6px;color:#fff;cursor:pointer;font-size:13px;text-decoration:none}
+.hlink .ic{font-size:15px}
+.hlink.logout .ic{color:#ff5a4d}
+/* ---------- main ---------- */
+#main{flex:1 1 auto;position:relative;overflow:hidden}
+#content{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden}
+.blue-bg{background:#3b76b6;min-height:100%;padding:14px 18px 30px}
+.white-bg{background:#fff;min-height:100%}
+.page-title{color:#fff;font-size:20px;font-weight:bold;margin:2px 0 12px}
+.titlebar{background:linear-gradient(90deg,#2e8bc0,#004080);padding:12px 18px 10px}
+.titlebar .page-title{margin:0}
+.topctl{display:flex;align-items:center;gap:8px;justify-content:flex-end;color:#fff;font-size:12px;margin-bottom:10px}
+.topctl select{padding:2px 5px;font-size:12px;border:1px solid #8aa;border-radius:3px}
+/* ---------- tables ---------- */
+table.zt{border-collapse:collapse;width:100%;background:#fff;font-size:12px}
+table.zt th{background:linear-gradient(180deg,#70a9a9,#508080);color:#fff;font-weight:bold;padding:6px 8px;border:1px solid #4a7a7a;text-align:left;white-space:nowrap}
+table.zt td{padding:5px 8px;border:1px solid #c9d4d4;color:#222}
+table.zt tr:nth-child(even) td{background:#f2f6f6}
+table.zt tr:nth-child(odd) td{background:#fff}
+.subhead td{background:#dcebea!important;font-weight:bold;color:#1c4f4f}
+.lbl{color:#333;white-space:nowrap}
+.val{color:#111}
+/* status layout */
+.status-grid{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.status-left{flex:1 1 340px;min-width:300px}
+.status-right{flex:1 1 380px;min-width:320px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border:1px solid #2c5f96;border-radius:3px;overflow:hidden}
+.panel .ph{background:linear-gradient(180deg,#70a9a9,#508080);color:#fff;font-weight:bold;padding:6px 10px;font-size:13px}
+.panel .pb{padding:0}
+.kv{width:100%;border-collapse:collapse;font-size:12px}
+.kv td{padding:4px 10px;border-bottom:1px solid #e3ecec}
+.kv td.k{color:#444;width:46%;white-space:nowrap}
+.kv td.v{color:#111}
+.kv tr.sub td{background:#dcebea;font-weight:bold;color:#1c4f4f}
+.bar{display:inline-block;width:120px;height:12px;background:#e6eef0;border:1px solid #b9c9cc;border-radius:2px;vertical-align:middle;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(180deg,#4a90d9,#2e6db3)}
+.pct{margin-left:8px;font-size:12px}
+.btn{display:inline-block;background:linear-gradient(180deg,#f4f4f4,#d8d8d8);border:1px solid #9a9a9a;border-radius:3px;color:#222;padding:4px 14px;font-size:12px;cursor:pointer}
+.btn:hover{background:linear-gradient(180deg,#fff,#e2e2e2)}
+.btn.primary{background:linear-gradient(180deg,#4a90d9,#2e6db3);border-color:#245a94;color:#fff}
+.btn.sm{padding:2px 9px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:default}
+a.zlink{color:#1a5fb4;text-decoration:underline;cursor:pointer}
+/* ---------- bottom nav ---------- */
+#nav{flex:0 0 72px;background:linear-gradient(180deg,#4d4d4d,#333);display:flex;align-items:stretch;z-index:40;border-top:1px solid #222}
+.ntab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#cfcfcf;cursor:pointer;font-size:12px;border-right:1px solid #2a2a2a;position:relative}
+.ntab:last-child{border-right:none}
+.ntab .nic{font-size:22px;line-height:1}
+.ntab:hover{color:#fff;background:#3d3d3d}
+.ntab.active{background:#000;color:#fff}
+/* network setting dropdown */
+#nsMenu{position:absolute;bottom:74px;left:16.6%;width:230px;background:#000;border-radius:8px;padding:8px 0;display:none;z-index:60;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#nsMenu .mi{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:9px 18px;cursor:pointer;font-size:13px}
+#nsMenu .mi:hover{background:#222}
+#nsMenu .mi .arr{color:#bbb;font-size:11px}
+/* right sidebar toggle */
+#sideToggle{position:absolute;top:50%;right:0;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+#sideToggle .circ{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+#sideToggle .slbl{color:#fff;font-size:10px;margin-top:3px;background:rgba(0,0,0,.4);padding:1px 5px;border-radius:3px}
+/* ---------- config pages ---------- */
+.cfg-wrap{padding:0 0 40px}
+.subtabs{display:flex;gap:2px;padding:10px 18px 0;background:#fff;border-bottom:2px solid #c0392b;flex-wrap:wrap}
+.subtab{padding:7px 16px;background:#e8eef2;border:1px solid #c3d0d8;border-bottom:none;border-radius:6px 6px 0 0;cursor:pointer;font-size:12px;color:#333}
+.subtab.active{background:linear-gradient(180deg,#4a90d9,#2e6db3);color:#fff;border-color:#245a94;font-weight:bold}
+.pill{display:inline-block;background:linear-gradient(180deg,#70a9a9,#508080);color:#fff;padding:6px 22px;border-radius:16px;font-size:13px;font-weight:bold;margin:12px 18px}
+.cfg-body{padding:14px 18px}
+.infobox{background:#eef1f3;border:1px solid #d3dade;border-radius:6px;padding:11px 14px;color:#333;font-size:12px;line-height:1.6;margin-bottom:16px}
+.notebox{display:flex;gap:9px;align-items:flex-start;background:#f6f8f9;border:1px solid #dde4e7;border-radius:5px;padding:10px 12px;margin:14px 0;font-size:12px;color:#333;line-height:1.6}
+.notebox .ni{font-size:16px}
+.form-sec{margin:16px 0}
+.form-sec h4{font-size:13px;color:#1c4f4f;border-bottom:1px solid #cfe0df;padding-bottom:5px;margin-bottom:10px}
+.frow{display:flex;align-items:center;margin:8px 0;gap:10px;flex-wrap:wrap}
+.frow .fl{width:230px;color:#333;font-size:12px;text-align:right;padding-right:8px;flex:0 0 auto}
+.frow .fc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.frow input[type=text],.frow input[type=password],.frow input[type=number]{border:1px solid #a9b6bc;border-radius:3px;padding:4px 7px;font-size:12px;width:180px}
+.frow select{border:1px solid #a9b6bc;border-radius:3px;padding:4px 6px;font-size:12px}
+.frow label{font-size:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.hint{color:#777;font-size:11px}
+.actions{display:flex;justify-content:flex-end;gap:10px;padding:16px 18px;border-top:1px solid #e2e8ea;margin-top:18px}
+/* security slider */
+.sec-slider{display:flex;align-items:center;gap:0;margin:10px 0}
+.sec-slider .seg{flex:1;text-align:center;padding:8px 4px;font-size:11px;color:#fff}
+.sec-slider .s0{background:#c0392b;border-radius:4px 0 0 4px}
+.sec-slider .s1{background:#e67e22}
+.sec-slider .s2{background:#27ae60;border-radius:0 4px 4px 0}
+/* modal */
+#modalMask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;z-index:100;overflow-y:auto;padding:30px 0}
+#modal{background:#fff;border-radius:6px;width:640px;max-width:94vw;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+#modal .mh{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#70a9a9,#508080);color:#fff;padding:10px 16px;border-radius:6px 6px 0 0;font-weight:bold}
+#modal .mx{cursor:pointer;color:#ffdede;font-size:18px;font-weight:bold}
+#modal .mb{padding:14px 18px;max-height:70vh;overflow-y:auto}
+#modal .mf{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8ea}
+/* channel chart */
+.chart{display:flex;align-items:flex-end;gap:6px;height:180px;padding:10px 6px 0;border-left:2px solid #9bb;border-bottom:2px solid #9bb;margin:14px 0 4px;position:relative}
+.chart .cb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.chart .cb .barv{width:70%;background:#7fb3e0;border-radius:2px 2px 0 0}
+.chart .cb.cur .barv{background:#e67e22}
+.chart .cb .cv{font-size:11px;color:#333;margin-bottom:2px}
+.chart-x{display:flex;gap:6px;padding:0 6px}
+.chart-x span{flex:1;text-align:center;font-size:11px;color:#333}
+.chart-x span.cur{background:#e67e22;color:#fff;border-radius:3px}
+.legend{display:flex;gap:20px;font-size:12px;margin:8px 0}
+.legend .sq{display:inline-block;width:13px;height:13px;border-radius:2px;vertical-align:middle;margin-right:5px}
+/* network map */
+.map-wrap{position:relative;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 0}
+.map-node{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:13px;gap:6px}
+.map-node .mi{font-size:46px}
+.map-line{width:6px;background:#3ecf6e;border-radius:3px}
+.map-row{display:flex;gap:90px;align-items:flex-start}
+.wifi{color:#7fd4ff;font-size:18px}
+/* login */
+#loginView{position:fixed;inset:0;background:linear-gradient(135deg,#2e8bc0,#004080);display:flex;align-items:center;justify-content:center;z-index:200}
+.login-box{background:#fff;border-radius:8px;padding:34px 40px;width:360px;max-width:92vw;box-shadow:0 10px 50px rgba(0,0,0,.4)}
+.login-box .lg{font-size:30px;font-weight:bold;font-style:italic;color:#004080;text-align:center}
+.login-box .lm{text-align:center;color:#555;font-size:13px;margin:4px 0 22px}
+.login-box label{display:block;font-size:12px;color:#333;margin:12px 0 4px}
+.login-box input{width:100%;border:1px solid #a9b6bc;border-radius:4px;padding:9px 10px;font-size:13px}
+.login-box .lbtn{width:100%;margin-top:20px;background:linear-gradient(180deg,#4a90d9,#2e6db3);color:#fff;border:none;border-radius:4px;padding:11px;font-size:14px;cursor:pointer}
+.login-box .err{color:#c0392b;font-size:12px;margin-top:10px;display:none}
+.login-box .hint{margin-top:14px;text-align:center}
+/* footer */
+#ftr{position:fixed;bottom:74px;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,255,255,.55);z-index:5;pointer-events:none;padding:2px}
+.white-bg ~ #ftr{color:#999}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#27ae60;color:#fff;padding:9px 22px;border-radius:5px;font-size:13px;z-index:300;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+@media(max-width:720px){
+ #hdr .model{display:none}
+ .frow .fl{width:100%;text-align:left}
+ .status-grid{flex-direction:column}
+ #nsMenu{left:8px;width:210px}
+ .ntab{font-size:10px}
+ .ntab .nic{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div id="loginView">
+  <div class="login-box">
+    <div class="lg">ZyXEL</div>
+    <div class="lm">PMG5317-T20B</div>
+    <label>User Name</label>
+    <input type="text" id="lu" value="admin" autocomplete="off">
+    <label>Password</label>
+    <input type="password" id="lp" value="">
+    <button class="lbtn" id="loginBtn">Login</button>
+    <div class="err" id="lerr">Invalid user name or password.</div>
+    <div class="hint">Default: admin / 1234</div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div id="hdr">
+    <span class="logo">ZyXEL</span>
+    <span class="model">PMG5317-T20B</span>
+    <div class="right">
+      <select id="langSel"><option>English</option></select>
+      <a class="hlink" id="quickStart"><span class="ic">&#10022;</span>Quick Start</a>
+      <a class="hlink logout" id="logoutBtn"><span class="ic">&#9099;</span>Logout</a>
+    </div>
+  </div>
+  <div id="main">
+    <div id="content"></div>
+    <div id="sideToggle" style="display:none"><div class="circ" id="stArrow">&lt;</div><div class="slbl" id="stLbl">Network Map</div></div>
+    <div id="nsMenu"></div>
+  </div>
+  <div id="nav"></div>
+</div>
+<div id="ftr">powered by FARDKIA</div>
+<div id="modalMask"><div id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var KEY='zyxel5317';
+var S=load();
+function defaults(){return{
+ ssid:'Saman',channel:'11',bandwidth:'20MHz',sideband:'None',maxclients:'32',
+ hideSSID:false,mcast:true,secmode:'WPA2-PSK',wifipass:'Saman@12345',
+ wireless:true,wps:false,
+ wmm1:true,wmm2:true,wmm3:true,wmm4:true,apsd:true,
+ rts:'2347',frag:'2346',power:'100%',beacon:'100',dtim:'1',mode11:'802.11b/g/n Mixed',protect:'Off',preamble:'Long',obss:true,
+ firewall:'Medium',
+ wan:{name:'GPON',type:'GPON',mode:'Routing',encap:'PPPoE',p:'1',q:'2248',igmp:'Y',nat:'Y',def:'Y',ipv6:'N',mld:'N'}
+};}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);var d=defaults();for(var k in d){if(o[k]===undefined)o[k]=d[k];}return o;}}catch(e){}return defaults();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none';},1800);}
+function collect(){var els=document.querySelectorAll('#content [data-key], #modal [data-key]');els.forEach(function(el){var k=el.getAttribute('data-key');var v;if(el.type==='checkbox'){v=el.checked;}else if(el.type==='radio'){if(!el.checked)return;v=el.value;}else{v=el.value;}setPath(S,k,v);});save();}
+function setPath(o,p,v){var a=p.split('.');var t=o;for(var i=0;i<a.length-1;i++){if(t[a[i]]===undefined)t[a[i]]={};t=t[a[i]];}t[a[a.length-1]]=v;}
+function getPath(o,p){var a=p.split('.');var t=o;for(var i=0;i<a.length;i++){if(t==null)return undefined;t=t[a[i]];}return t;}
+function inp(k,w){var v=getPath(S,k);return '<input type="text" data-key="'+k+'" value="'+esc(v==null?'':v)+'"'+(w?' style="width:'+w+'px"':'')+'>';}
+function num(k,w){var v=getPath(S,k);return '<input type="number" data-key="'+k+'" value="'+esc(v==null?'':v)+'"'+(w?' style="width:'+w+'px"':'')+'>';}
+function sel(k,opts){var v=getPath(S,k);var h='<select data-key="'+k+'">';opts.forEach(function(o){h+='<option'+(String(o)===String(v)?' selected':'')+'>'+esc(o)+'</option>';});return h+'</select>';}
+function rad(k,val,label){var v=getPath(S,k);var on=String(v)===String(val)||(v===true&&val==='Enable')||(v===false&&val==='Disable');return '<label><input type="radio" name="r_'+k+'" data-key="'+k+'" value="'+val+'"'+(on?' checked':'')+'> '+label+'</label>';}
+function radBool(k,label){var v=getPath(S,k);return '<label><input type="radio" name="r_'+k+'" data-key="'+k+'" value="true"'+(v?' checked':'')+'> Enable</label><label><input type="radio" name="r_'+k+'" data-key="'+k+'" value="false"'+(!v?' checked':'')+'> Disable</label>';}
+function chk(k,label){var v=getPath(S,k);return '<label><input type="checkbox" data-key="'+k+'"'+(v?' checked':'')+'> '+label+'</label>';}
+function frow(label,ctrl){return '<div class="frow"><div class="fl">'+label+'</div><div class="fc">'+ctrl+'</div></div>';}
+function actions(){return '<div class="actions"><button class="btn primary" onclick="applyCfg()">Apply</button><button class="btn" onclick="render()">Cancel</button></div>';}
+function applyCfg(){collect();toast('Settings applied successfully.');render();}
+
+/* ---------- navigation state ---------- */
+var curTab='status',curPage='broadband',wlTab='general',mapView=false;
+var TABS=[
+ {id:'status',ic:'&#128421;',label:'Connection Status'},
+ {id:'network',ic:'&#9881;',label:'Network Setting'},
+ {id:'security',ic:'&#128737;',label:'Security'},
+ {id:'voip',ic:'&#128222;',label:'VoIP'},
+ {id:'sysmon',ic:'&#128200;',label:'System Monitor'},
+ {id:'maint',ic:'&#128295;',label:'Maintenance'}
+];
+var NSMENU=['Broadband','Wireless','Home Networking','Routing','NAT','DNS','Interface Grouping','USB Service'];
+var NSKEY={'Broadband':'broadband','Wireless':'wireless','Home Networking':'home','Routing':'routing','NAT':'nat','DNS':'dns','Interface Grouping':'ifgroup','USB Service':'usb'};
+function buildNav(){var h='';TABS.forEach(function(t){h+='<div class="ntab'+(t.id===curTab?' active':'')+'" data-tab="'+t.id+'"><span class="nic">'+t.ic+'</span><span>'+t.label+'</span></div>';});document.getElementById('nav').innerHTML=h;
+ document.querySelectorAll('.ntab').forEach(function(el){el.onclick=function(){var id=el.getAttribute('data-tab');closeNS();if(id==='network'){curTab='network';buildNav();openNS();return;}curTab=id;mapView=false;buildNav();render();};});}
+function openNS(){var m=document.getElementById('nsMenu');var h='';NSMENU.forEach(function(n){h+='<div class="mi" data-p="'+NSKEY[n]+'"><span>'+n+'</span><span class="arr">&#9654;</span></div>';});m.innerHTML=h;m.style.display='block';
+ m.querySelectorAll('.mi').forEach(function(el){el.onclick=function(){curPage=el.getAttribute('data-p');closeNS();render();};});}
+function closeNS(){document.getElementById('nsMenu').style.display='none';}
+document.addEventListener('click',function(e){var m=document.getElementById('nsMenu');if(m.style.display==='block'&&!m.contains(e.target)&&!e.target.closest('[data-tab="network"]')){closeNS();}});
+
+/* ---------- render ---------- */
+function render(){
+ var c=document.getElementById('content');var st=document.getElementById('sideToggle');
+ st.style.display=(curTab==='status')?'flex':'none';
+ if(curTab==='status'){c.innerHTML=mapView?pgMap():pgStatus();updateToggle();return;}
+ if(curTab==='network'){
+   if(curPage==='broadband')c.innerHTML=pgBroadband();
+   else if(curPage==='wireless')c.innerHTML=pgWireless();
+   else if(curPage==='home')c.innerHTML=pgHome();
+   else if(curPage==='routing')c.innerHTML=pgRouting();
+   else if(curPage==='nat')c.innerHTML=pgNAT();
+   else if(curPage==='dns')c.innerHTML=pgDNS();
+   else if(curPage==='ifgroup')c.innerHTML=pgIfGroup();
+   else c.innerHTML=pgUSB();
+   bindSubtabs();return;
+ }
+ if(curTab==='security')c.innerHTML=pgSecurity();
+ else if(curTab==='voip')c.innerHTML=pgVoIP();
+ else if(curTab==='sysmon')c.innerHTML=pgSysMon();
+ else c.innerHTML=pgMaint();
+}
+function updateToggle(){var a=document.getElementById('stArrow'),l=document.getElementById('stLbl');if(mapView){a.innerHTML='&gt;';l.textContent='Status';}else{a.innerHTML='&lt;';l.textContent='Network Map';}}
+document.getElementById('sideToggle').onclick=function(){mapView=!mapView;render();};
+
+/* ---------- Status ---------- */
+function bar(p){return '<span class="bar"><i style="width:'+p+'%"></i></span><span class="pct">'+p+'%</span>';}
+function pgStatus(){
+ var h='<div class="blue-bg"><div class="topctl"><span>Refresh Interval</span><select><option>None</option><option>5s</option><option>10s</option></select></div>';
+ h+='<div class="page-title">Status</div><div class="status-grid">';
+ /* left */
+ h+='<div class="status-left"><div class="panel"><div class="ph">Device Information</div><div class="pb"><table class="kv">';
+ h+='<tr><td class="k">Host Name</td><td class="v">PMG5317-T20B</td></tr>';
+ h+='<tr><td class="k">Model Number</td><td class="v">PMG5317-T20B</td></tr>';
+ h+='<tr><td class="k">Serial Number</td><td class="v">S1741S1022245</td></tr>';
+ h+='<tr><td class="k">Firmware Version</td><td class="v">V5.40(ABJX.0)C0</td></tr>';
+ h+='<tr class="sub"><td colspan="2">WAN1 Information</td></tr>';
+ h+='<tr><td class="k">- Encapsulation</td><td class="v">PPPoE</td></tr>';
+ h+='<tr><td class="k">- IP Address</td><td class="v">100.102.21.69 &nbsp;<button class="btn sm" onclick="toast(\'WAN disconnected.\')">Disconnect</button></td></tr>';
+ h+='<tr><td class="k">- IP Subnet Mask</td><td class="v">255.255.255.255</td></tr>';
+ h+='<tr><td class="k">- MAC Address</td><td class="v">8C:59:73:64:9D:42</td></tr>';
+ h+='<tr><td class="k">- Primary DNS server</td><td class="v">85.15.1.14</td></tr>';
+ h+='<tr><td class="k">- Secondary DNS server</td><td class="v">85.15.1.15</td></tr>';
+ h+='<tr class="sub"><td colspan="2">LAN Information</td></tr>';
+ h+='<tr><td class="k">- IP Address</td><td class="v">192.168.1.1</td></tr>';
+ h+='<tr><td class="k">- IP Subnet Mask</td><td class="v">255.255.255.0</td></tr>';
+ h+='<tr><td class="k">- DHCP</td><td class="v">Server</td></tr>';
+ h+='<tr><td class="k">- MAC Address</td><td class="v">8C:59:73:64:9D:40</td></tr>';
+ h+='<tr class="sub"><td colspan="2">WLAN 2.4GHz Information</td></tr>';
+ h+='<tr><td class="k">- MAC Address</td><td class="v">8C:59:73:64:9D:41</td></tr>';
+ h+='<tr><td class="k">- Status</td><td class="v">'+(S.wireless?'On':'Off')+'</td></tr>';
+ h+='<tr><td class="k">- SSID</td><td class="v">'+esc(S.ssid)+'</td></tr>';
+ h+='<tr><td class="k">- Channel</td><td class="v">'+esc(S.channel)+'</td></tr>';
+ h+='<tr><td class="k">- Security</td><td class="v">WPA2-Personal</td></tr>';
+ h+='<tr><td class="k">- 802.11 Mode</td><td class="v">'+esc(S.mode11)+'</td></tr>';
+ h+='<tr><td class="k">- WPS</td><td class="v">'+(S.wps?'On':'Off')+'</td></tr>';
+ h+='<tr class="sub"><td colspan="2">Security</td></tr>';
+ h+='<tr><td class="k">- Firewall</td><td class="v">'+esc(S.firewall)+'</td></tr>';
+ h+='</table></div></div></div>';
+ /* right */
+ h+='<div class="status-right">';
+ h+='<div class="panel"><div class="ph">System Status</div><div class="pb"><table class="kv">';
+ h+='<tr><td class="k">System Up Time</td><td class="v">1days: 3hours: 14minutes</td></tr>';
+ h+='<tr><td class="k">Current Date/Time</td><td class="v">2025-10-28/11:20:16</td></tr>';
+ h+='<tr class="sub"><td colspan="2">System Resource</td></tr>';
+ h+='<tr><td class="k">- CPU Usage</td><td class="v">'+bar(25)+'</td></tr>';
+ h+='<tr><td class="k">- Memory Usage</td><td class="v">'+bar(51)+'</td></tr>';
+ h+='<tr><td class="k">- NAT Session Usage</td><td class="v">'+bar(0.059)+'</td></tr>';
+ h+='</table></div></div>';
+ h+='<div class="panel"><div class="ph">Interface Status</div><div class="pb"><table class="zt"><tr><th>Interface</th><th>Status</th><th>Rate</th></tr>';
+ [['LAN 1','No Link','N/A'],['LAN 2','No Link','N/A'],['LAN 3','No Link','N/A'],['LAN 4','No Link','N/A'],['WLAN 2.4GHz','Up','144 Mbps'],['GPON','Up','1G bps / 2.5G bps']].forEach(function(r){h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';});
+ h+='</table></div></div>';
+ h+='<div class="panel"><div class="ph">GPON Status</div><div class="pb"><table class="kv">';
+ h+='<tr><td class="k">GPON serial number</td><td class="v">ZYKL73649D40</td></tr>';
+ h+='<tr><td class="k">- Voltage (V)</td><td class="v">3.24</td></tr>';
+ h+='<tr><td class="k">- Rx power (dbm)</td><td class="v">-21.87</td></tr>';
+ h+='<tr><td class="k">- Tx power (dbm)</td><td class="v">2.80</td></tr>';
+ h+='<tr><td class="k">- Temperature (C)</td><td class="v">42.22</td></tr>';
+ h+='</table></div></div>';
+ h+='</div></div>';
+ /* registration full width */
+ h+='<div class="panel" style="margin-top:14px"><div class="ph">Registration Status</div><div class="pb"><table class="zt"><tr><th>Account</th><th>Action</th><th>Account Status</th><th>Service Provider</th><th>URI</th></tr>';
+ h+='<tr><td>SIP1</td><td><button class="btn sm" onclick="toast(\'SIP1 de-registered.\')">DeRegister</button></td><td>Registered</td><td>185.73.1.2/2191325191</td><td><a class="zlink">2191325191@185.73.1.2</a></td></tr>';
+ h+='<tr><td>SIP2</td><td><button class="btn sm" disabled>Register</button></td><td>Disabled</td><td>185.73.1.2/ChangeMe</td><td><a class="zlink">ChangeMe@185.73.1.2</a></td></tr>';
+ h+='</table></div></div></div>';
+ return h;
+}
+/* ---------- Network Map ---------- */
+function pgMap(){
+ var h='<div class="blue-bg"><div class="topctl"><span>Viewing Mode</span><span style="font-size:16px">&#128462;</span><span style="font-size:16px;opacity:.6">&#9776;</span><span style="margin-left:14px">Refresh Interval</span><select><option>None</option></select></div>';
+ h+='<div class="page-title">Network Map</div><div class="map-wrap">';
+ h+='<div class="map-node"><span class="mi">&#127760;</span><span>Internet</span></div>';
+ h+='<div class="map-line" style="height:46px"></div>';
+ h+='<div class="map-node"><span class="mi">&#128225;</span><span>PMG5317-T20B</span></div>';
+ h+='<div class="map-line" style="height:40px"></div>';
+ h+='<div class="map-row">';
+ h+='<div class="map-node"><span class="mi">&#128187;</span><span>LGwebOSTV <span class="wifi">&#128246;</span></span></div>';
+ h+='<div class="map-node"><span class="mi">&#128187;</span><span>SM-J410F <span class="wifi">&#128246;</span></span></div>';
+ h+='</div></div></div>';
+ return h;
+}
+/* ---------- Broadband ---------- */
+function pgBroadband(){
+ var w=S.wan;
+ var h='<div class="white-bg"><div class="titlebar"><div class="page-title">Broadband</div></div><div class="cfg-wrap">';
+ h+='<div><span class="pill">Broadband</span></div><div class="cfg-body">';
+ h+='<div class="infobox">You can configure the Internet settings of this device. Correct configurations build successful Internet connection.</div>';
+ h+='<button class="btn" onclick="openWanModal()" style="margin-bottom:12px">Add New WAN Interface</button>';
+ h+='<table class="zt"><tr><th>#</th><th>Name</th><th>Type</th><th>Mode</th><th>Encaps...</th><th>802.1p</th><th>802.1q</th><th>IgmpPr...</th><th>NAT</th><th>Default...</th><th>IPv6</th><th>MLD Proxy</th><th>Modify</th></tr>';
+ h+='<tr><td>1</td><td>'+esc(w.name)+'</td><td>'+esc(w.type)+'</td><td>'+esc(w.mode)+'</td><td>'+esc(w.encap)+'</td><td>'+esc(w.p)+'</td><td>'+esc(w.q)+'</td><td>'+esc(w.igmp)+'</td><td>'+esc(w.nat)+'</td><td>'+esc(w.def)+'</td><td>'+esc(w.ipv6)+'</td><td>'+esc(w.mld)+'</td><td><span style="cursor:pointer;color:#c0392b" onclick="openWanModal()">&#9998;</span> &nbsp;<span style="cursor:pointer;color:#c0392b" onclick="toast(\'Interface removed.\')">&#128465;</span></td></tr>';
+ h+='</table></div></div></div>';
+ return h;
+}
+function openWanModal(){
+ var m=document.getElementById('modal');
+ var h='<div class="mh"><span>Add New WAN Interface</span><span class="mx" onclick="closeModal()">&#10005;</span></div><div class="mb">';
+ h+='<div class="form-sec"><h4>General</h4>';
+ h+=frow('Active :',rad('wan.active','Enable','Enable')+rad('wan.active','Disable','Disable'));
+ h+=frow('Name :','<input type="text" data-key="wan.name" value="">');
+ h+=frow('Type :','<span>GPON</span>');
+ h+=frow('Mode :',rad('wan.mode','Routing','Routing')+rad('wan.mode','Bridge','Bridge'));
+ h+=frow('Encapsulation :',sel('wan.encap',['IPoE','PPPoE']));
+ h+=frow('IPv4/IPv6 Mode :',sel('wan.vmode',['IPv4 Only','IPv6 Only','IPv4/IPv6']));
+ h+='</div>';
+ h+='<div class="form-sec"><h4>IP Address</h4>'+frow('',rad('wan.ipmode','auto','Obtain an IP Address Automatically')+rad('wan.ipmode','static','Static IP Address'))+'</div>';
+ h+='<div class="form-sec"><h4>VLAN</h4>';
+ h+=frow('Active :',rad('wan.vlan','Enable','Enable')+rad('wan.vlan','Disable','Disable'));
+ h+=frow('802.1p :',sel('wan.p',['0','1','2','3','4','5','6','7']));
+ h+=frow('802.1q :','<input type="text" data-key="wan.q" value="" style="width:120px"> <span class="hint">(1~4094)</span>');
+ h+='</div>';
+ h+='<div class="form-sec"><h4>MTU</h4>'+frow('MTU :','<input type="text" data-key="wan.mtu" value="1500" style="width:120px">')+'</div>';
+ h+='<div class="form-sec"><h4>Routing Feature</h4>';
+ h+=frow('NAT Enable :',rad('wan.nat','Enable','Enable')+rad('wan.nat','Disable','Disable'));
+ h+=frow('Fullcone NAT Enable :',rad('wan.fullcone','Enable','Enable')+rad('wan.fullcone','Disable','Disable'));
+ h+=frow('IGMP Proxy Enable :',rad('wan.igmp','Enable','Enable')+rad('wan.igmp','Disable','Disable'));
+ h+=frow('Apply as Default Gateway :',rad('wan.defgw','Enable','Enable')+rad('wan.defgw','Disable','Disable'));
+ h+='</div>';
+ h+='<div class="form-sec"><h4>DNS Server</h4>'+frow('',rad('wan.dns','auto','Obtain DNS Info Automatically')+rad('wan.dns','static','Use Following Static DNS Address'))+'</div>';
+ h+='<div class="form-sec"><h4>DHCPC Options</h4>';
+ h+=frow('Request Options :','<label><input type="checkbox"> option 42</label><label><input type="checkbox"> option 43</label><label><input type="checkbox"> option 120</label><label><input type="checkbox"> option 121</label>');
+ h+=frow('Sent Options :','<label><input type="checkbox"> option 60</label>');
+ h+=frow('Vendor ID :','<input type="text" value="" style="width:160px"><br><label><input type="checkbox"> option 61</label>');
+ h+=frow('IAID :','<input type="text" value="" style="width:160px">');
+ h+=frow('DUID :','<input type="text" value="" style="width:160px"><br><label><input type="checkbox"> option 125</label>');
+ h+='</div>';
+ h+='<div class="form-sec"><h4>6RD</h4>'+frow('6RD :',rad('wan.sixrd','Enable','Enable')+rad('wan.sixrd','Disable','Disable'))+'</div>';
+ h+='</div><div class="mf"><button class="btn primary" onclick="collect();closeModal();toast(\'WAN interface saved.\');render();">OK</button><button class="btn" onclick="closeModal()">Cancel</button></div>';
+ m.innerHTML=h;document.getElementById('modalMask').style.display='flex';
+}
+function closeModal(){document.getElementById('modalMask').style.display='none';}
+document.getElementById('modalMask').onclick=function(e){if(e.target===this)closeModal();};
+
+/* ---------- Wireless ---------- */
+var WLTABS=[['general','General'],['guest','Guest/More AP'],['mac','MAC Authentication'],['wps','WPS'],['wmm','WMM'],['others','Others'],['channel','Channel Status']];
+function pgWireless(){
+ var h='<div class="white-bg"><div class="titlebar"><div class="page-title">Wireless</div></div><div class="cfg-wrap">';
+ h+='<div class="subtabs">';WLTABS.forEach(function(t){h+='<div class="subtab'+(t[0]===wlTab?' active':'')+'" data-wl="'+t[0]+'">'+t[1]+'</div>';});h+='</div>';
+ h+='<div class="cfg-body">';
+ if(wlTab==='general')h+=wlGeneral();
+ else if(wlTab==='guest')h+=wlGuest();
+ else if(wlTab==='mac')h+=wlMac();
+ else if(wlTab==='wps')h+=wlWps();
+ else if(wlTab==='wmm')h+=wlWmm();
+ else if(wlTab==='others')h+=wlOthers();
+ else h+=wlChannel();
+ h+='</div></div></div>';
+ return h;
+}
+function bindSubtabs(){document.querySelectorAll('.subtab[data-wl]').forEach(function(el){el.onclick=function(){wlTab=el.getAttribute('data-wl');render();};});}
+function wlGeneral(){
+ var h='<div class="infobox">A wireless network name (also known as SSID) and a security level are basic elements to start a wireless service. It is recommended to set a security level other than no security to protect your data from unauthorized access or damage via wireless network.</div>';
+ h+='<div class="form-sec"><h4>Wireless Network Setup</h4>';
+ h+=frow('Band :',sel('band',['2.4GHz']));
+ h+=frow('Wireless :',radBool('wireless')+' <span class="hint">(Settings are invalid when disabled)</span>');
+ h+=frow('Channel :',sel('channel',['Auto','1','2','3','4','5','6','7','8','9','10','11','12','13'])+' <span class="hint">Current : '+esc(S.channel)+'</span>');
+ h+=frow('Bandwidth :',sel('bandwidth',['20MHz','40MHz','20/40MHz']));
+ h+=frow('Control Sideband :',sel('sideband',['None','Upper','Lower']));
+ h+='</div>';
+ h+='<div class="form-sec"><h4>Wireless Network Settings</h4>';
+ h+=frow('Wireless Network Name :',inp('ssid'));
+ h+=frow('Max Clients :',inp('maxclients',90));
+ h+=frow('',chk('hideSSID','Hide SSID'));
+ h+=frow('',chk('mcast','Multicast Forwarding'));
+ h+=frow('BSSID :','<span>8C:59:73:64:9D:41</span>');
+ h+='</div>';
+ h+='<div class="form-sec"><h4>Security Level</h4>';
+ h+='<div class="sec-slider"><div class="seg s0">No Security</div><div class="seg s1">Basic</div><div class="seg s2">More Secure (Recommended)</div></div>';
+ h+=frow('Security Mode :',sel('secmode',['No Security','WPA-PSK','WPA2-PSK','WPA/WPA2-PSK']));
+ h+=frow('',chk('genpass','Generate password automatically'));
+ h+='<div class="hint" style="margin:6px 0 6px 238px">Enter 8-63 ASCII characters or 64 hexadecimal digits ("0-9", "A-F").</div>';
+ h+=frow('Password :','<input type="password" data-key="wifipass" value="'+esc(S.wifipass)+'">');
+ h+=frow('',chk('unmask','password unmask')+' &nbsp;<a class="zlink">more...</a>');
+ h+='</div>';
+ h+=actions();
+ return h;
+}
+function wlGuest(){
+ var h='<div class="infobox">This device can enable up to 4 wireless networks to work at the same time. Assign a name and a security level (if needed) to start the 2nd, 3rd, and 4th wireless network services.</div>';
+ h+='<table class="zt"><tr><th>#</th><th>Status</th><th>SSID</th><th>Security</th><th>Guest WLAN</th><th>Modify</th></tr>';
+ for(var i=1;i<=3;i++){h+='<tr><td>'+i+'</td><td><span style="color:#999">&#128161;</span></td><td>Zyxel_9D41_guest'+i+'</td><td>WPA2-Personal</td><td>External Guest</td><td><span style="cursor:pointer;color:#c0392b" onclick="toast(\'Edit guest AP '+i+'.\')">&#9998;</span></td></tr>';}
+ h+='</table>';
+ return h;
+}
+function wlMac(){
+ var h='<div class="infobox">Use MAC authentication to allow or deny wireless clients access to the network based on their MAC addresses.</div>';
+ h+='<div class="form-sec"><h4>MAC Authentication</h4>';
+ h+=frow('MAC Authentication :',rad('macmode','allow','Allow')+rad('macmode','deny','Deny'));
+ h+='</div>';
+ h+='<table class="zt"><tr><th>#</th><th>MAC Address</th><th>Modify</th></tr><tr><td colspan="3" style="text-align:center;color:#888">No entries.</td></tr></table>';
+ h+='<div style="margin-top:12px"><button class="btn" onclick="toast(\'Add MAC entry.\')">Add</button></div>';
+ h+=actions();
+ return h;
+}
+function wlWps(){
+ var h='<div class="infobox">Enabling Wi-Fi Protected Setup (WPS) lets you add new WPS-compatible devices to the wireless network with ease. Select one of the WPS methods and follow the instructions to establish WPS connection. If your wireless client device is equipped with a WPS button, Push Button Configuration (PBC) method would be the preferable way to do WPS.</div>';
+ h+='<div class="form-sec"><h4>General</h4>'+frow('WPS :',radBool('wps')+' <span class="hint">(Settings are invalid when disabled)</span>')+'</div>';
+ h+='<div class="notebox"><span class="ni">&#128196;</span><div><b>Note</b><br>1. If WPS is Enabled, UPnP will automatically be turned on.<br>2. This feature is available only when WPA2-PSK or No Security mode is configured.<br>3. The WPS button will be grey-out when Wireless or WPS is disabled.</div></div>';
+ h+=actions();
+ return h;
+}
+function wlWmm(){
+ var h='<div class="infobox">WMM and APSD have beneficial effects on delay-sensitive applications over wireless connection such as, VoIP and multimedia streaming, because WMM enhances data transmission quality and APSD improves power management on wireless clients.</div>';
+ h+='<div class="form-sec">';
+ h+=frow('WMM of SSID1 :',radBool('wmm1'));
+ h+=frow('WMM of SSID2 :',radBool('wmm2'));
+ h+=frow('WMM of SSID3 :',radBool('wmm3'));
+ h+=frow('WMM of SSID4 :',radBool('wmm4'));
+ h+=frow('WMM Automatic Power Save Delivery(APSD) :',radBool('apsd'));
+ h+='</div>';
+ h+='<div class="notebox"><span class="ni">&#128196;</span><div><b>Note</b><br>1. WMM is mandatory to be enabled if 802.11 mode includes 802.11n or 802.11ac</div></div>';
+ h+=actions();
+ return h;
+}
+function wlOthers(){
+ var h='<div class="infobox">The configurations below are the advanced wireless settings.</div>';
+ h+='<div class="form-sec">';
+ h+=frow('RTS/CTS Threshold :',inp('rts',110));
+ h+=frow('Fragmentation Threshold :',inp('frag',110));
+ h+=frow('Output Power :',sel('power',['100%','80%','60%','40%','20%']));
+ h+=frow('Beacon Interval :',inp('beacon',90)+' <span class="hint">ms</span>');
+ h+=frow('DTIM Interval :',inp('dtim',90)+' <span class="hint">ms</span>');
+ h+=frow('802.11 Mode :',sel('mode11',['802.11b/g/n Mixed','802.11b/g Mixed','802.11n Only','802.11b Only','802.11g Only']));
+ h+=frow('802.11 Protection :',sel('protect',['Off','On']));
+ h+=frow('Preamble :',sel('preamble',['Long','Short']));
+ h+=frow('OBSS Coexistence',radBool('obss'));
+ h+='</div>';
+ h+=actions();
+ return h;
+}
+var CH=[4,3,0,0,1,0,1,0,3,0,2,0,0];
+function wlChannel(){
+ var h='<div class="infobox">The chart shows channel status.</div>';
+ h+='<div class="form-sec"><h4>Channel Monitor</h4>';
+ h+='<div class="frow"><div class="fl">Scan Wireless LAN Channels</div><div class="fc"><button class="btn" onclick="doScan()">Scan</button></div></div>';
+ h+='<div class="notebox"><span class="ni">&#128196;</span><div><b>Note:</b><br>1. It takes about 15 seconds to scan the wireless channels.</div></div></div>';
+ h+='<div class="form-sec"><h4 style="color:#1a5fb4">Channel Scan Result</h4>';
+ h+='<div class="legend"><span><span class="sq" style="background:#e67e22"></span>Current WLAN Channel</span><span><span class="sq" style="background:#7fb3e0"></span>AP count</span></div>';
+ var max=Math.max.apply(null,CH.concat([1]));
+ h+='<div class="chart">';
+ for(var i=0;i<13;i++){var cur=(i+1)===parseInt(S.channel,10);var ht=Math.round(CH[i]/max*150);h+='<div class="cb'+(cur?' cur':'')+'"><span class="cv">'+CH[i]+'</span><div class="barv" style="height:'+ht+'px"></div></div>';}
+ h+='</div><div class="chart-x">';
+ for(var j=1;j<=13;j++){h+='<span'+(j===parseInt(S.channel,10)?' class="cur"':'')+'>'+j+'</span>';}
+ h+='</div><div style="text-align:center;color:#555;font-size:12px;margin-top:4px">Channel NO</div></div>';
+ h+='<div class="notebox"><span class="ni">&#128196;</span><div><b>Time for last scan:</b> Just Now</div></div>';
+ h+='<div class="notebox"><span class="ni">&#128196;</span><div><b>Note:</b><br>1. The value on each channel number indicates the number of Access Points (AP) in that channel.<br>2. The Auto-channel-selection algorithm does not always match the AP count, other factors on the channels are also considered.</div></div>';
+ return h;
+}
+function doScan(){toast('Scanning wireless channels...');setTimeout(function(){toast('Scan complete.');render();},1500);}
+
+/* ---------- other network pages ---------- */
+function cfgPage(title,pill,body){return '<div class="white-bg"><div class="titlebar"><div class="page-title">'+title+'</div></div><div class="cfg-wrap"><div><span class="pill">'+pill+'</span></div><div class="cfg-body">'+body+'</div></div></div>';}
+function pgHome(){
+ var b='<div class="infobox">Configure the local network (LAN) and DHCP server settings of this device.</div>';
+ b+='<div class="form-sec"><h4>LAN Setup</h4>';
+ b+=frow('IP Address :','<input type="text" value="192.168.1.1" style="width:160px">');
+ b+=frow('IP Subnet Mask :','<input type="text" value="255.255.255.0" style="width:160px">');
+ b+=frow('DHCP :',sel('dhcp',['Server','Relay','None']));
+ b+='</div>';
+ b+='<div class="form-sec"><h4>DHCP Server</h4>';
+ b+=frow('Start IP Address :','<input type="text" value="192.168.1.2" style="width:160px">');
+ b+=frow('End IP Address :','<input type="text" value="192.168.1.254" style="width:160px">');
+ b+=frow('Lease Time :','<input type="text" value="86400" style="width:120px"> <span class="hint">seconds</span>');
+ b+='</div>'+actions();
+ return cfgPage('Home Networking','Home Networking',b);
+}
+function pgRouting(){
+ var b='<div class="infobox">View and configure static routing and RIP settings.</div>';
+ b+='<table class="zt"><tr><th>#</th><th>Destination</th><th>Subnet Mask</th><th>Gateway</th><th>Interface</th><th>Modify</th></tr><tr><td colspan="6" style="text-align:center;color:#888">No static routes.</td></tr></table>';
+ b+='<div style="margin-top:12px"><button class="btn" onclick="toast(\'Add static route.\')">Add</button></div>'+actions();
+ return cfgPage('Routing','Routing',b);
+}
+function pgNAT(){
+ var b='<div class="infobox">Network Address Translation (NAT) allows multiple devices on the LAN to share the single public WAN IP address.</div>';
+ b+='<div class="form-sec"><h4>NAT</h4>'+frow('NAT :',rad('natOn','Enable','Enable')+rad('natOn','Disable','Disable'))+'</div>';
+ b+='<div class="form-sec"><h4>Port Forwarding</h4>';
+ b+='<table class="zt"><tr><th>#</th><th>Service Name</th><th>WAN Interface</th><th>Start Port</th><th>End Port</th><th>LAN IP</th><th>Modify</th></tr><tr><td colspan="7" style="text-align:center;color:#888">No entries.</td></tr></table>';
+ b+='<div style="margin-top:12px"><button class="btn" onclick="toast(\'Add port forwarding rule.\')">Add</button></div></div>'+actions();
+ return cfgPage('NAT','NAT',b);
+}
+function pgDNS(){
+ var b='<div class="infobox">Configure the DNS servers used by this device.</div>';
+ b+='<div class="form-sec"><h4>DNS Server</h4>';
+ b+=frow('Primary DNS server :','<input type="text" value="85.15.1.14" style="width:160px">');
+ b+=frow('Secondary DNS server :','<input type="text" value="85.15.1.15" style="width:160px">');
+ b+='</div>'+actions();
+ return cfgPage('DNS','DNS',b);
+}
+function pgIfGroup(){
+ var b='<div class="infobox">Interface grouping binds LAN interfaces and WLAN SSIDs to specific WAN connections.</div>';
+ b+='<table class="zt"><tr><th>#</th><th>Group Name</th><th>WAN Interface</th><th>LAN Interfaces</th><th>Modify</th></tr>';
+ b+='<tr><td>1</td><td>Default</td><td>GPON</td><td>LAN1-4, WLAN</td><td><span style="cursor:pointer;color:#c0392b">&#9998;</span></td></tr></table>'+actions();
+ return cfgPage('Interface Grouping','Interface Grouping',b);
+}
+function pgUSB(){
+ var b='<div class="infobox">Share files and printers connected to the USB port of this device over the network.</div>';
+ b+='<div class="form-sec"><h4>USB Service</h4>'+frow('File Sharing :',rad('usbfs','Enable','Enable')+rad('usbfs','Disable','Disable'))+'</div>';
+ b+='<div class="notebox"><span class="ni">&#128196;</span><div><b>Note</b><br>No USB storage device is currently connected.</div></div>'+actions();
+ return cfgPage('USB Service','USB Service',b);
+}
+/* ---------- Security / VoIP / SysMon / Maint ---------- */
+function pgSecurity(){
+ var b='<div class="infobox">The firewall protects your network from unauthorized access. Select a security level that fits your needs.</div>';
+ b+='<div class="form-sec"><h4>Firewall</h4>';
+ b+=frow('Firewall Level :',sel('firewall',['High','Medium','Low','Off']));
+ b+='<div class="hint" style="margin:8px 0 0 238px">Medium: blocks unsolicited inbound traffic while allowing normal outbound access.</div>';
+ b+='</div>'+actions();
+ return cfgPage('Security','Firewall',b);
+}
+function pgVoIP(){
+ var b='<div class="infobox">Configure the SIP accounts used for Voice over IP telephone service.</div>';
+ b+='<table class="zt"><tr><th>Account</th><th>Account Status</th><th>Service Provider</th><th>URI</th><th>Action</th></tr>';
+ b+='<tr><td>SIP1</td><td>Registered</td><td>185.73.1.2/2191325191</td><td><a class="zlink">2191325191@185.73.1.2</a></td><td><button class="btn sm" onclick="toast(\'SIP1 de-registered.\')">DeRegister</button></td></tr>';
+ b+='<tr><td>SIP2</td><td>Disabled</td><td>185.73.1.2/ChangeMe</td><td><a class="zlink">ChangeMe@185.73.1.2</a></td><td><button class="btn sm" disabled>Register</button></td></tr></table>'+actions();
+ return cfgPage('VoIP','SIP Account',b);
+}
+function pgSysMon(){
+ var b='<div class="infobox">Monitor system resources, traffic statistics and system logs.</div>';
+ b+='<div class="form-sec"><h4>System Resource</h4><table class="kv">';
+ b+='<tr><td class="k">CPU Usage</td><td class="v">'+bar(25)+'</td></tr>';
+ b+='<tr><td class="k">Memory Usage</td><td class="v">'+bar(51)+'</td></tr>';
+ b+='<tr><td class="k">NAT Session Usage</td><td class="v">'+bar(0.059)+'</td></tr>';
+ b+='</table></div>';
+ b+='<div class="form-sec"><h4>System Log</h4><table class="zt"><tr><th>Time</th><th>Level</th><th>Message</th></tr>';
+ b+='<tr><td>2025-10-28 11:20:16</td><td>Info</td><td>WAN1 PPPoE connection established.</td></tr>';
+ b+='<tr><td>2025-10-28 11:19:02</td><td>Info</td><td>GPON registered (O5).</td></tr>';
+ b+='<tr><td>2025-10-28 11:18:40</td><td>Info</td><td>System started.</td></tr></table></div>';
+ return cfgPage('System Monitor','System Monitor',b);
+}
+function pgMaint(){
+ var b='<div class="infobox">Manage firmware, configuration backup/restore, and reboot the device.</div>';
+ b+='<div class="form-sec"><h4>Firmware</h4><table class="kv"><tr><td class="k">Current Firmware Version</td><td class="v">V5.40(ABJX.0)C0</td></tr></table>';
+ b+='<div style="margin-top:10px"><button class="btn" onclick="toast(\'Select a firmware file to upgrade.\')">Upgrade Firmware</button></div></div>';
+ b+='<div class="form-sec"><h4>Backup / Restore</h4><button class="btn" onclick="toast(\'Configuration backup downloaded.\')">Backup</button> &nbsp;<button class="btn" onclick="toast(\'Select a configuration file to restore.\')">Restore</button></div>';
+ b+='<div class="form-sec"><h4>Reboot</h4><button class="btn primary" onclick="doReboot()">Reboot</button> &nbsp;<button class="btn" onclick="toast(\'Factory reset requires confirmation on the device.\')">Factory Reset</button></div>';
+ return cfgPage('Maintenance','Maintenance',b);
+}
+function doReboot(){toast('Rebooting device...');setTimeout(function(){toast('Device is back online.');render();},2200);}
+
+/* ---------- login / logout ---------- */
+document.getElementById('loginBtn').onclick=doLogin;
+document.getElementById('lp').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+function doLogin(){var u=document.getElementById('lu').value.trim();var p=document.getElementById('lp').value;if(u==='admin'&&p==='1234'){document.getElementById('loginView').style.display='none';document.getElementById('app').style.display='flex';buildNav();render();}else{document.getElementById('lerr').style.display='block';}}
+document.getElementById('logoutBtn').onclick=function(){document.getElementById('app').style.display='none';document.getElementById('loginView').style.display='flex';document.getElementById('lp').value='';document.getElementById('lerr').style.display='none';};
+document.getElementById('quickStart').onclick=function(){curTab='network';curPage='broadband';buildNav();render();toast('Quick Start: configure Broadband and Wireless.');};
+</script>
+</body>
+</html>
