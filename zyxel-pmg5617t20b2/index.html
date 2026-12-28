@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZyXEL PMG5617T20B2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f0f0f0;color:#404040;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:#404040}
+.hidden{display:none!important}
+
+/* ---------- login ---------- */
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f5f5f5 0%,#ececec 50%,#f5f5f5 100%)}
+.loginBox{width:340px;max-width:92vw;text-align:center;padding:30px 10px}
+.loginBox h1{font-size:26px;font-weight:600;color:#404040;margin-bottom:34px}
+.loginBox label{display:block;text-align:left;font-size:13px;color:#666;margin:14px 0 5px}
+.loginBox input{width:100%;padding:10px 12px;border:1px solid #ccc;background:#fff;outline:none}
+.loginBox input:focus{border:2px solid #f4c430;padding:9px 11px}
+.pwWrap{position:relative}
+.pwWrap .eye{position:absolute;left:auto;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#999;font-size:15px;background:none;border:none}
+.loginBtn{margin-top:26px;width:100%;padding:11px;background:#e4e4e4;border:none;color:#404040;font-size:15px;font-weight:600}
+.loginBtn:hover{background:#f4c430}
+.loginErr{color:#d32f2f;font-size:12px;margin-top:10px;min-height:16px}
+.loginHint{margin-top:18px;font-size:11px;color:#999}
+
+/* ---------- app shell ---------- */
+#appView{min-height:100vh;display:flex;flex-direction:column}
+header{background:#f5f5f5;border-bottom:1px solid #e0e0e0;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.brand{font-size:19px;font-weight:800;color:#111;letter-spacing:.5px}
+.brand .sep{color:#bbb;font-weight:300;margin:0 10px}
+.brand .model{color:#888;font-weight:400;font-size:15px}
+.hamb{width:38px;height:38px;border:1px solid #ccc;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.hamb span{display:block;width:18px;height:2px;background:#404040}
+.hamb:hover{border-color:#f4c430}
+#content{flex:1;padding:22px;max-width:1180px;width:100%;margin:0 auto}
+footer{padding:14px;text-align:center;font-size:11px;color:#999;border-top:1px solid #e4e4e4;background:#f5f5f5}
+footer b{color:#777}
+
+/* ---------- slide-out menu ---------- */
+#menuOverlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:90;display:flex}
+#menuPanel{background:#fff;width:560px;max-width:94vw;height:100%;display:flex;box-shadow:2px 0 14px rgba(0,0,0,.18)}
+.menuMain{flex:1;overflow-y:auto;padding:20px 18px}
+.menuMain h2{font-size:17px;font-weight:600;margin-bottom:16px;color:#333}
+.mSec{font-weight:700;font-size:14px;padding:9px 8px;cursor:pointer;color:#333;border-radius:3px}
+.mSec:hover{background:#faf3d8}
+.mSec.open{color:#111}
+.mSub{padding:7px 8px 7px 26px;font-size:13px;color:#666;cursor:pointer;border-radius:3px}
+.mSub:hover{background:#faf3d8;color:#333}
+.mSub.active{background:#f4c430;color:#222;font-weight:600}
+.menuQuick{width:86px;border-left:1px solid #eee;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:18px}
+.qClose{align-self:flex-end;margin-right:12px;background:none;border:none;font-size:18px;color:#666}
+.qBtn{width:52px;height:52px;border-radius:50%;border:2px solid #f4c430;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;color:#555;position:relative}
+.qBtn small{font-size:8px;margin-top:1px;color:#888}
+.qBtn:hover{background:#f4c430}
+.qBtn.filled{background:#f4c430}
+
+/* ---------- cards / widgets ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #e6e6e6;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:18px;position:relative}
+.card h3{font-size:15px;font-weight:600;margin-bottom:14px;color:#333}
+.cardArrow{position:absolute;right:0;bottom:0;width:34px;height:30px;background:#f4c430;border:none;font-size:15px;color:#222}
+.cardArrow:hover{background:#e0b020}
+.kv{width:100%;border-collapse:collapse;font-size:13px}
+.kv td{padding:6px 4px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.kv td:first-child{color:#888;width:46%}
+.connDiagram{display:flex;align-items:center;justify-content:center;gap:0;padding:26px 0}
+.connNode{text-align:center;font-size:11px;color:#777;width:86px}
+.connNode .ic{font-size:30px;display:block;margin-bottom:6px}
+.connLink{flex:1;max-width:90px;height:2px;background:#ddd;position:relative;margin:0 4px 18px}
+.connLink .ck{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;border:2px solid #f4c430;background:#fff;color:#4caf50;font-size:11px;line-height:15px;text-align:center}
+.wifiRow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f2f2f2}
+.wifiRow:last-child{border-bottom:none}
+.wifiIc{font-size:22px;width:44px;text-align:center;color:#555}
+.wifiIc small{display:block;font-size:10px;color:#888}
+.wifiBody{flex:1}
+.wifiBody .lbl{font-size:11px;color:#999;margin-top:6px}
+.wifiBody .val{font-size:13px;color:#333}
+.qrIc{position:absolute;top:14px;right:14px;font-size:18px;color:#888}
+
+/* ---------- toggles / radios / checks ---------- */
+.tog{position:relative;display:inline-block;width:40px;height:20px;flex:none}
+.tog input{opacity:0;width:0;height:0}
+.tog .sl{position:absolute;inset:0;background:#cfcfcf;border-radius:20px;transition:.2s;cursor:pointer}
+.tog .sl:before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.tog input:checked+.sl{background:#1e88e5}
+.tog input:checked+.sl:before{left:22px}
+.rad,.chk{display:inline-flex;align-items:center;gap:6px;margin-right:16px;font-size:13px;cursor:pointer}
+.rad input,.chk input{accent-color:#1e88e5;width:15px;height:15px}
+
+/* ---------- page chrome ---------- */
+.pageTitle{font-size:20px;font-weight:600;text-align:center;margin-bottom:14px;color:#333}
+.desc{background:#e9e9e9;padding:12px 14px;font-size:12.5px;color:#666;line-height:1.6;margin-bottom:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid #e4e4e4;margin-bottom:18px}
+.tab{padding:9px 16px;font-size:13.5px;color:#777;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab:hover{color:#333}
+.tab.active{color:#b8860b;border-bottom-color:#f4c430;font-weight:600}
+.secHead{font-size:14.5px;font-weight:600;color:#333;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px}
+.frow{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.frow>label{width:230px;flex:none;font-size:13px;color:#666}
+.frow input[type=text],.frow input[type=password],.frow input[type=number],.frow select{padding:7px 10px;border:1px solid #ccc;background:#fff;min-width:200px;outline:none}
+.frow input:focus,.frow select:focus{border-color:#f4c430}
+.frow input[disabled],.frow select[disabled]{background:#f2f2f2;color:#999}
+.frow .hint{font-size:11.5px;color:#999}
+.frow .pwWrap{position:relative}
+.frow .pwWrap input{padding-right:32px}
+.frow .pwWrap .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#999;cursor:pointer}
+.btnRow{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.btnCancel{padding:9px 26px;background:#fff;border:1px solid #ccc;color:#777;font-size:13.5px}
+.btnApply{padding:9px 30px;background:#f4c430;border:none;color:#222;font-weight:600;font-size:13.5px}
+.btnApply:hover{background:#e0b020}
+.btnYellow{padding:8px 22px;background:#f4c430;border:none;color:#222;font-weight:600;font-size:13px}
+.btnYellow:hover{background:#e0b020}
+.addLink{color:#b8860b;font-size:13px;cursor:pointer;font-weight:600;display:inline-block;margin:8px 0}
+.addLink:hover{text-decoration:underline}
+.backBtn{background:none;border:none;font-size:20px;color:#666;margin-bottom:8px}
+.backBtn:hover{color:#b8860b}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+.tbl th{background:#f7f7f7;color:#666;font-weight:600;padding:9px 8px;border:1px solid #e8e8e8;text-align:left;white-space:nowrap}
+.tbl td{padding:8px;border:1px solid #eee;color:#444}
+.tbl tr:hover td{background:#fdf9ec}
+.tbl .editIc{cursor:pointer;color:#b8860b;font-size:14px}
+.noteBox{background:#fdf6dd;border:1px solid #f0e0a0;padding:10px 12px;font-size:12px;color:#8a6d1a;margin-top:14px;line-height:1.6}
+.emptyMsg{padding:20px;text-align:center;color:#aaa;font-size:13px}
+
+/* ---------- wizard ---------- */
+#wizOverlay{position:fixed;inset:0;background:#f0f0f0;z-index:120;overflow-y:auto}
+.wizBox{max-width:760px;margin:40px auto;padding:0 20px}
+.wizSteps{display:flex;align-items:center;justify-content:center;gap:10px;margin:26px 0}
+.wStep{display:flex;align-items:center;gap:8px;font-size:13px;color:#999}
+.wStep .num{width:28px;height:28px;border-radius:50%;background:#d8d8d8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.wStep.active{color:#333}
+.wStep.active .num{background:#f4c430;color:#222}
+.wArrow{color:#ccc;font-size:16px}
+.wArrow.active{color:#f4c430}
+.wizCard{background:#fff;border:1px solid #e6e6e6;padding:30px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.wizCard h2{font-size:19px;font-weight:600;margin-bottom:12px;color:#333}
+.wizCard p{font-size:13px;color:#777;line-height:1.7;margin-bottom:18px}
+.wizBtns{display:flex;justify-content:space-between;align-items:center;margin-top:26px}
+.wizBack{background:none;border:none;color:#999;font-size:14px}
+.wizNext{padding:10px 34px;background:#f4c430;border:none;font-weight:600;color:#222}
+.wizNext[disabled]{background:#e8e8e8;color:#aaa;cursor:not-allowed}
+.wizSkip{display:block;text-align:center;margin-top:14px;color:#888;font-size:12.5px;text-decoration:underline;cursor:pointer;background:none;border:none;width:100%}
+.wizErr{display:flex;flex-direction:column;align-items:center;padding:20px 0;color:#777;font-size:13px}
+.wizErr .big{font-size:44px;margin-bottom:12px}
+.strengthBar{height:6px;background:#eee;width:160px;display:inline-block;vertical-align:middle;margin-right:8px}
+.strengthBar i{display:block;height:100%;background:#f4c430}
+.strengthBar.strong i{background:#4caf50;width:100%!important}
+
+/* ---------- misc ---------- */
+.slider3{display:flex;gap:0;margin:14px 0;max-width:480px}
+.slider3 div{flex:1;text-align:center;padding:9px 4px;font-size:12px;background:#eee;color:#888;cursor:pointer;border:1px solid #ddd}
+.slider3 div.on{background:#f4c430;color:#222;font-weight:600}
+.secScale{display:flex;align-items:center;gap:10px;font-size:11.5px;color:#888;margin:8px 0}
+.secScale .bar{flex:1;height:6px;background:linear-gradient(90deg,#e57373,#fff176,#81c784)}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 22px;font-size:13px;border-radius:3px;z-index:200;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+.diagOut{width:100%;min-height:150px;background:#fff;border:1px solid #ccc;padding:10px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap;color:#333;margin-bottom:16px}
+.ip4{display:inline-flex;align-items:center;gap:3px}
+.ip4 input{width:52px!important;min-width:52px!important;text-align:center;padding:7px 4px!important}
+.ip4 span{color:#999}
+@media(max-width:640px){.frow>label{width:100%}.frow input[type=text],.frow select{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+
+<div id="loginView">
+  <div class="loginBox">
+    <h1>Login</h1>
+    <label>User Name</label>
+    <input type="text" id="loginUser" autocomplete="off">
+    <label>Password</label>
+    <div class="pwWrap">
+      <input type="password" id="loginPass">
+      <button class="eye" onclick="toggleEye('loginPass',this)">&#128065;</button>
+    </div>
+    <button class="loginBtn" id="loginBtn">Login</button>
+    <div class="loginErr" id="loginErr"></div>
+    <div class="loginHint">admin / admin &mdash; or the password printed on the device label</div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <header>
+    <div class="brand">ZyXEL<span class="sep">|</span><span class="model">PMG5617T20B2</span></div>
+    <button class="hamb" id="hambBtn" title="Menu"><span></span><span></span><span></span></button>
+  </header>
+  <div id="content"></div>
+  <footer>powered by <b>FARDKIA</b></footer>
+</div>
+
+<div id="menuOverlay" class="hidden">
+  <div id="menuPanel">
+    <div class="menuMain" id="menuMain"></div>
+    <div class="menuQuick">
+      <button class="qClose" id="menuClose">&#10005;</button>
+      <button class="qBtn" id="qWizard">&#9885;<small>Wizard</small></button>
+      <button class="qBtn filled" id="qTheme">&#127912;<small>Theme</small></button>
+      <button class="qBtn" id="qRestart">&#9211;<small>Restart</small></button>
+      <button class="qBtn" id="qLang">&#127760;<small>Language</small></button>
+      <button class="qBtn" id="qLogout">&#10162;<small>Logout</small></button>
+    </div>
+  </div>
+</div>
+
+<div id="wizOverlay" class="hidden"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ZyXEL PMG5617T20B2 simulator — faithful to training screenshots */
+'use strict';
+var LS='pmg5617t20b2';
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function defaults(){return {
+ logged:false, pwResetDone:false,
+ wan_mode:'Routing', wan_encap:'PPPoE', wan_dual:'IPv4 IPv6 DualStack', wan_vlan:false, wan_p:'0', wan_q:'', wan_mvlan:false, wan_mv:'', wan_mtu:'1492',
+ ppp_user:'2172500027', ppp_pass:'shatel12345', ppp_trigger:'Auto Connect', ppp_pass_thru:true,
+ wan_ipauto:'auto', wan_dnsauto:'auto', wan_nat:true, wan_igmp:true, wan_dg:true, wan_fullcone:false,
+ wan_v6auto:'auto', wan_v6dns:'auto', wan_mld:false, wan_v6dg:false,
+ wl_band:'2.4GHz', wl_on_24:true, wl_on_5:false, wl_ssid_24:'Tarane&Taranom', wl_ssid_5:'Maleki_5G',
+ wl_ch_24:'Auto', wl_ch_5:'36', wl_bw_24:'20/40MHz', wl_bw_5:'20/40MHz',
+ wl_hide_24:true, wl_hide_5:true, wl_mcast_24:true, wl_mcast_5:true, wl_clients:'32',
+ wl_sec_24:'WPA2-PSK', wl_sec_5:'WPA2-PSK', wl_pass_24:'Tarane@12345', wl_pass_5:'Tarane@12345',
+ wl_genpass:false, mac_mode:'Allow', wps:false,
+ dash_24:true, dash_5:true, dash_guest:false, dash_ssid_24:'Tarane&Taranom', dash_ssid_5:'Maleki_5G',
+ guest_24:'Zyxel_39E1_guest1', guest_5:'Zyxel_39E1_guest1_5G',
+ lan_ip:'192.168.1.1', lan_mask:'255.255.255.0', dhcp_state:'Enable', dhcp_begin:'192.168.1.2', dhcp_end:'192.168.1.254',
+ dhcp_reserve:false, lease_d:'1', lease_h:'0', lease_m:'0', dns_val:'DNS Proxy', lan_v6:false,
+ upnp:true, upnp_natt:true, dmz_ip:'0.0.0.0',
+ ddns_state:'Disable', ddns_prov:'www.DynDNS.com', ddns_host:'', ddns_user:'', ddns_pass:'', ddns_wild:false, ddns_off:false,
+ fw4:true, fw6:true, fw_level:'Medium',
+ sip_enabled:true, sip_name:'shatel', sip_local:'5060', sip_proxy:'voice.shatel.ir', sip_proxy_port:'5060',
+ sip_reg:'voice.shatel.ir', sip_reg_port:'5060', sip_domain:'voice.shatel.ir',
+ phone_out:'SIP1', phone_in_1:true, phone_in_2:false, phone_immdial:true,
+ cwmp:true, inform:true, inform_int:'3600', tr_ipproto:'Auto Select', acs_url:'https://tr069-delsa.net:9675/tr069',
+ acs_user:'', acs_pass:'', tr_wan:'Any_WAN', tr_soap:false, tr_crauth:false, tr_cruser:'', tr_crpass:'',
+ tr_validate:true, tr_cert:'',
+ mgmt_wan:'Any_WAN',
+ ua_retry:'3', ua_idle:'5', ua_lock:'5', ua_priv:'LAN/WAN',
+ up_restore:false,
+ rules:[], macs:[], static_dhcp:[], dns_entries:[], call_class:'All',
+ wiz_tz:'(GMT+01:00) Amsterdam, Berlin', wiz_wan:false, wiz_ssid_24:'Zyxel_39E1', wiz_ssid_5:'Zyxel_39E1_5G', wiz_24:true, wiz_5:true
+}}
+var S=defaults();
+try{var raw=localStorage.getItem(LS); if(raw){var o=JSON.parse(raw); for(var k in o) if(k in S) S[k]=o[k];}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+var cur={sec:'status',sub:null,tab:null,view:null,editIdx:-1};
+var MENU=[
+ {id:'status',name:'Connection Status'},
+ {id:'net',name:'Network Setting',subs:['Broadband','Wireless','Home Networking','Routing','NAT','DNS','Vlan Group','Interface Grouping','USB Service']},
+ {id:'sec',name:'Security',subs:['Firewall','MAC Filter','Scheduler Rule','Certificates']},
+ {id:'voip',name:'VoIP',subs:['SIP','Phone','Call Rule','Call History']},
+ {id:'mon',name:'System Monitor',subs:['Log','Traffic Status','VoIP Status','ARP Table','Routing Table','PON Status']},
+ {id:'maint',name:'Maintenance',subs:['System','User Account','Remote Management','TR-069 Client','SNMP','Time','E-mail Notification','Log Setting','Firmware Upgrade','Backup/Restore','Reboot','Diagnostic']}
+];
+var openSec='net';
+
+/* ---------- helpers ---------- */
+function inp(key,val,type,dis){return '<input type="'+(type||'text')+'" data-key="'+key+'" value="'+esc(val)+'"'+(dis?' disabled':'')+'>'}
+function pw(key,val){return '<span class="pwWrap"><input type="password" data-key="'+key+'" value="'+esc(val)+'"><button class="eye" onclick="toggleEye(this.previousElementSibling,this)">&#128065;</button></span>'}
+function sel(key,val,opts,dis){var h='<select data-key="'+key+'"'+(dis?' disabled':'')+'>';opts.forEach(function(o){h+='<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>'});return h+'</select>'}
+function tog(key,val){return '<label class="tog"><input type="checkbox" data-key="'+key+'"'+(val?' checked':'')+'><span class="sl"></span></label>'}
+function rad(key,val,opts){var h='';opts.forEach(function(o){h+='<label class="rad"><input type="radio" name="r_'+key+'" data-key="'+key+'" value="'+esc(o)+'"'+(o===val?' checked':'')+'>'+esc(o)+'</label>'});return h}
+function chk(key,val,label){return '<label class="chk"><input type="checkbox" data-key="'+key+'"'+(val?' checked':'')+'>'+(label?esc(label):'')+'</label>'}
+function ip4(key,val){var p=String(val||'0.0.0.0').split('.');var h='<span class="ip4" data-ip4="'+key+'">';for(var i=0;i<4;i++){h+='<input type="text" maxlength="3" value="'+esc(p[i]||'0')+'" data-ip4part="'+key+'">'+(i<3?'<span>.</span>':'')}return h+'</span>'}
+function frow(label,ctrl,hint){return '<div class="frow"><label>'+label+'</label>'+ctrl+(hint?'<span class="hint">'+hint+'</span>':'')+'</div>'}
+function secHead(t,extra){return '<div class="secHead">'+t+(extra||'')+'</div>'}
+function btns(){return '<div class="btnRow"><button class="btnCancel" onclick="render()">Cancel</button><button class="btnApply" onclick="applyAll()">Apply</button></div>'}
+function desc(t){return '<div class="desc">'+t+'</div>'}
+function title(t){return '<div class="pageTitle">'+t+'</div>'}
+function tabs(list,active){var h='<div class="tabs">';list.forEach(function(t){h+='<div class="tab'+(t===active?' active':'')+'" onclick="setTab(\''+t.replace(/'/g,"\\'")+'\')">'+esc(t)+'</div>'});return h+'</div>'}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
+function toggleEye(el,btn){el.type=el.type==='password'?'text':'password'}
+function collect(){
+ document.querySelectorAll('[data-key]').forEach(function(el){
+  var k=el.getAttribute('data-key');
+  if(el.type==='checkbox') S[k]=el.checked;
+  else if(el.type==='radio'){if(el.checked) S[k]=el.value}
+  else S[k]=el.value;
+ });
+ document.querySelectorAll('[data-ip4]').forEach(function(w){
+  var k=w.getAttribute('data-ip4');var parts=w.querySelectorAll('[data-ip4part]');var v=[];
+  parts.forEach(function(p){v.push(p.value||'0')});S[k]=v.join('.');
+ });
+}
+function applyAll(){collect();save();toast('Settings applied');render()}
+
+/* ---------- navigation ---------- */
+function nav(sec,sub){cur={sec:sec,sub:sub||null,tab:null,view:null,editIdx:-1};
+ if(sec==='net'&&sub==='Wireless')cur.tab='General';
+ if(sec==='net'&&sub==='Home Networking')cur.tab='LAN Setup';
+ if(sec==='net'&&sub==='NAT')cur.tab='Port Forwarding';
+ if(sec==='net'&&sub==='DNS')cur.tab='Dynamic DNS';
+ if(sec==='sec'&&sub==='Firewall')cur.tab='General';
+ if(sec==='voip'&&sub==='SIP')cur.tab='SIP Account';
+ if(sec==='voip'&&sub==='Call History')cur.tab='Call History';
+ if(sec==='maint'&&sub==='Remote Management')cur.tab='MGMT Services';
+ closeMenu();render();window.scrollTo(0,0)}
+function setTab(t){collect();cur.tab=t;cur.view=null;render()}
+function setBand(b){collect();S.wl_band=b;save();render()}
+function openMenu(){renderMenu();document.getElementById('menuOverlay').classList.remove('hidden')}
+function closeMenu(){document.getElementById('menuOverlay').classList.add('hidden')}
+function renderMenu(){
+ var h='<h2>Connection Status</h2>';
+ h+='<div class="mSec'+(cur.sec==='status'?' open':'')+'" onclick="nav(\'status\')">Connection Status</div>';
+ MENU.slice(1).forEach(function(m){
+  var isOpen=openSec===m.id;
+  h+='<div class="mSec'+(isOpen?' open':'')+'" onclick="toggleSec(\''+m.id+'\')">'+esc(m.name)+'</div>';
+  if(isOpen){m.subs.forEach(function(s){
+   var act=cur.sec===m.id&&cur.sub===s;
+   h+='<div class="mSub'+(act?' active':'')+'" onclick="nav(\''+m.id+'\',\''+s.replace(/'/g,"\\'")+'\')">'+esc(s)+'</div>';
+  })}
+ });
+ document.getElementById('menuMain').innerHTML=h;
+}
+function toggleSec(id){openSec=openSec===id?null:id;renderMenu()}
+
+/* ---------- pages ---------- */
+var P={};
+
+P['status']=function(){
+ var up='7 days 23 hours 8 mins 17 secs';
+ return '<div class="grid2">'
+ +'<div class="card"><h3>Connectivity</h3><div class="connDiagram">'
+ +'<div class="connNode"><span class="ic">&#127760;</span>Internet</div>'
+ +'<div class="connLink"><span class="ck">&#10003;</span></div>'
+ +'<div class="connNode"><span class="ic">&#128225;</span>PMG5617T20B2</div>'
+ +'<div class="connLink"><span class="ck">&#10003;</span></div>'
+ +'<div class="connNode"><span class="ic">&#128187;</span>Devices</div>'
+ +'</div><button class="cardArrow" onclick="nav(\'net\',\'Broadband\')">&#10095;</button></div>'
+ +'<div class="card"><h3>System Info</h3><table class="kv">'
+ +'<tr><td>Model Name</td><td>PMG5617T20B2</td></tr>'
+ +'<tr><td>Firmware Version</td><td>V5.41(ACB8.1)G0</td></tr>'
+ +'<tr><td>System Uptime</td><td>'+up+'</td></tr>'
+ +'<tr><td>LAN MAC Address</td><td>78:C5:7D:F8:39:E0</td></tr>'
+ +'<tr><td>GPON WAN</td><td>1Gbps/2.5Gbps</td></tr>'
+ +'</table><button class="cardArrow" onclick="nav(\'maint\',\'System\')">&#10095;</button></div>'
+ +'<div class="card"><span class="qrIc">&#9638;</span><h3>WiFi Settings</h3>'
+ +wifiRow('2.4G','dash_24','dash_ssid_24')+wifiRow('5G','dash_5','dash_ssid_5')+'</div>'
+ +'<div class="card"><h3 style="display:flex;justify-content:space-between;align-items:center">Guest WiFi Settings '+tog('dash_guest',S.dash_guest)+'</h3>'
+ +guestRow('2.4G','guest_24')+guestRow('5G','guest_5')+'</div>'
+ +'</div>';
+};
+function wifiRow(band,togKey,ssidKey){
+ return '<div class="wifiRow"><div class="wifiIc">&#128246;<small>'+band+'</small></div><div class="wifiBody">'
+ +'<div style="display:flex;justify-content:space-between;align-items:center"><span class="val">'+band+' WiFi</span>'+tog(togKey,S[togKey])+'</div>'
+ +'<div class="lbl">'+band+' WiFi Name</div><div class="val">'+esc(S[ssidKey])+'</div>'
+ +'<div class="lbl">WiFi Password</div><div class="val">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226; &#128065;</div>'
+ +'</div></div>';
+}
+function guestRow(band,key){
+ return '<div class="wifiRow"><div class="wifiIc">&#128246;<small>'+band+'</small></div><div class="wifiBody">'
+ +'<div class="lbl">'+band+' WiFi Name</div><div class="val">'+esc(S[key])+'</div>'
+ +'<div class="lbl">WiFi Password</div><div class="val">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226; &#128065;</div>'
+ +'</div></div>';
+}
+
+/* ----- Broadband ----- */
+P['net|Broadband']=function(){
+ if(cur.view==='wanEdit')return wanEditPage();
+ var h=title('Broadband')+desc("Use this screen to change your Zyxel Device's Internet access settings. The summary table shows you the configured WAN services (connections) on the Zyxel Device. Use information provided by your ISP to configure WAN settings.");
+ h+='<table class="tbl"><tr><th>#</th><th>Name</th><th>Type</th><th>Mode</th><th>Encapsulation</th><th>802.1p</th><th>802.1q</th><th>IGMP Proxy</th><th>NAT</th><th>Default Gateway</th><th>IPv6</th><th>MLD Proxy</th><th>Modify</th></tr>';
+ for(var i=1;i<=8;i++){
+  var ppp=i===1;
+  h+='<tr><td>'+i+'</td><td>WAN'+i+'</td><td>PON</td><td>Routing</td><td>'+(ppp?'PPPoE':'IPoE')+'</td><td>N/A</td><td>N/A</td><td>'+(ppp?'Y':'N')+'</td><td>Y</td><td>'+(ppp?'Y':'N')+'</td><td>'+(ppp?'Y':'N')+'</td><td>N</td><td><span class="editIc" onclick="wanEdit('+i+')">&#9998;</span></td></tr>';
+ }
+ return h+'</table>';
+};
+function wanEdit(i){collect();cur.view='wanEdit';cur.editIdx=i;render()}
+function wanEditPage(){
+ var h='<button class="backBtn" onclick="cur.view=null;render()">&#10094;</button>'+title('Edit WAN Interface');
+ h+=secHead('General',tog('wan_general',true));
+ h+=frow('Name',inp('wan_name','WAN'+cur.editIdx,'text',true));
+ h+=frow('Type',inp('wan_type','PON','text',true));
+ h+=frow('Mode',sel('wan_mode',S.wan_mode,['Routing','Bridging']));
+ h+=frow('Encapsulation',sel('wan_encap',S.wan_encap,['PPPoE','IPoE']));
+ h+=frow('IPv4/IPv6 Mode',sel('wan_dual',S.wan_dual,['IPv4 IPv6 DualStack','IPv4 Only','IPv6 Only']));
+ h+=secHead('VLAN',tog('wan_vlan',S.wan_vlan));
+ h+=frow('802.1p',inp('wan_p',S.wan_p,'number',!S.wan_vlan));
+ h+=frow('802.1q',inp('wan_q',S.wan_q,'text',!S.wan_vlan));
+ h+=secHead('MVLAN',tog('wan_mvlan',S.wan_mvlan));
+ h+=frow('MVLAN',inp('wan_mv',S.wan_mv,'text',!S.wan_mvlan));
+ h+=frow('MTU',inp('wan_mtu',S.wan_mtu,'number'));
+ h+=secHead('PPP Information');
+ h+=frow('PPP User Name',inp('ppp_user',S.ppp_user));
+ h+=frow('PPP Password',pw('ppp_pass',S.ppp_pass));
+ h+=frow('PPP Connection Trigger',rad('ppp_trigger',S.ppp_trigger,['Auto Connect','On Demand']));
+ h+=frow('PPPoE Passthrough',tog('ppp_pass_thru',S.ppp_pass_thru));
+ h+=secHead('IP Address');
+ h+=frow('',rad('wan_ipauto',S.wan_ipauto,['Obtain an IP Address Automatically','Static IP Address']));
+ h+=secHead('DNS Server');
+ h+=frow('',rad('wan_dnsauto',S.wan_dnsauto,['Obtain DNS Info Automatically','Use Following Static DNS Address']));
+ h+=secHead('Routing Feature');
+ h+=frow('NAT',tog('wan_nat',S.wan_nat));
+ h+=frow('IGMP Proxy',tog('wan_igmp',S.wan_igmp));
+ h+=frow('Apply as Default Gateway',tog('wan_dg',S.wan_dg));
+ h+=frow('Fullcone NAT',tog('wan_fullcone',S.wan_fullcone));
+ h+=secHead('IPv6 Address');
+ h+=frow('',rad('wan_v6auto',S.wan_v6auto,['Obtain an IPv6 Address Automatically','Static IPv6 Address']));
+ h+=secHead('IPv6 DNS Server');
+ h+=frow('',rad('wan_v6dns',S.wan_v6dns,['Obtain IPv6 DNS Info Automatically','Use Following Static IPv6 DNS Address']));
+ h+=secHead('IPv6 Routing Feature');
+ h+=frow('MLD Proxy',tog('wan_mld',S.wan_mld));
+ h+=frow('Apply as Default Gateway',tog('wan_v6dg',S.wan_v6dg));
+ return h+btns();
+}
+
+/* ----- Wireless ----- */
+P['net|Wireless']=function(){
+ var b=S.wl_band, is24=b==='2.4GHz';
+ var h=title('Wireless')+tabs(['General','Guest/More AP','MAC Authentication','WPS','WMM','Others','Channel Status'],cur.tab||'General');
+ var bandSel=frow('Band','<select onchange="setBand(this.value)"><option'+(is24?' selected':'')+'>2.4GHz</option><option'+(!is24?' selected':'')+'>5GHz</option></select>');
+ if(cur.tab==='General'){
+  h+=desc('Use this screen to enable the Wireless LAN, enter the SSID and select the wireless security mode. We recommend that you select <b>More Secure</b> to enable <b>WPA2-PSK</b> data encryption.');
+  h+=secHead('Wireless Network Setup')+bandSel;
+  h+=frow('Wireless',tog(is24?'wl_on_24':'wl_on_5',is24?S.wl_on_24:S.wl_on_5));
+  h+=frow('Channel',sel(is24?'wl_ch_24':'wl_ch_5',is24?S.wl_ch_24:S.wl_ch_5,['Auto','1','6','11','36','40','44','48','149','153','157','161'])+'<span class="hint">Current: '+(is24?'11 / 20 MHz':'40 / 80 MHz')+'</span>');
+  h+=frow('Bandwidth',sel(is24?'wl_bw_24':'wl_bw_5',is24?S.wl_bw_24:S.wl_bw_5,is24?['20MHz','40MHz']:['20/40/80MHz','20MHz','40MHz','80MHz']));
+  h+=frow('Control Sideband','<span class="hint">None</span>');
+  h+=secHead('Wireless Network Settings');
+  h+=frow('Wireless Network Name',inp(is24?'wl_ssid_24':'wl_ssid_5',is24?S.wl_ssid_24:S.wl_ssid_5));
+  h+=frow('Max Clients',inp('wl_clients',S.wl_clients,'number'));
+  h+=frow('Hide SSID',chk(is24?'wl_hide_24':'wl_hide_5',is24?S.wl_hide_24:S.wl_hide_5));
+  h+=frow('Multicast Forwarding',chk(is24?'wl_mcast_24':'wl_mcast_5',is24?S.wl_mcast_24:S.wl_mcast_5));
+  h+=frow('Max. Upstream Bandwidth',inp('wl_up','' )+'<span class="hint">Kbps</span>');
+  h+=frow('Max. Downstream Bandwidth',inp('wl_down','')+'<span class="hint">Kbps</span>');
+  h+='<div class="noteBox">(1) If you are configuring the Zyxel Device from a computer connected by WiFi and you change the Zyxel Device\'s SSID, channel or security settings, you will lose your WiFi connection when you press <b>Apply</b>. You must change the WiFi settings of your computer to match the new settings on the Zyxel Device.<br>(2) If upstream/downstream bandwidth is empty, the Zyxel Device sets the value automatically. Setting a maximum upstream/downstream bandwidth will significantly decrease wireless performance.</div>';
+  h+=frow('BSSID','<span class="hint">78:C5:7D:F8:3E:B1</span>');
+  h+=secHead('Security Level');
+  h+='<div class="secScale"><span>No Security</span><span class="bar"></span><span>More Secure (Recommended)</span></div>';
+  h+=frow('Security Mode',sel(is24?'wl_sec_24':'wl_sec_5',is24?S.wl_sec_24:S.wl_sec_5,['WPA2-PSK','WPA-PSK/WPA2-PSK','WPA3-SAE','No Security']));
+  h+=frow('',chk('wl_genpass',S.wl_genpass,'Generate password automatically'));
+  h+='<div class="frow"><label></label><span class="hint">Enter 8-63 ASCII characters or 64 hexadecimal digits ("0-9", "A-F").</span></div>';
+  h+=frow('Password',pw(is24?'wl_pass_24':'wl_pass_5',is24?S.wl_pass_24:S.wl_pass_5));
+  h+=frow('Strength','<span class="strengthBar strong"><i></i></span><span class="hint">strong</span>');
+  h+=btns();
+ }else if(cur.tab==='MAC Authentication'){
+  h+=desc('Use this screen to give exclusive access to specific devices (Allow) or exclude specific devices from accessing the Zyxel Device (Deny), based on the MAC address. MAC address format example: 00:A0:C5:00:00:02.');
+  h+=secHead('General');
+  h+=frow('SSID',sel('mac_ssid',is24?S.wl_ssid_24:S.wl_ssid_5,[S.wl_ssid_24,S.wl_ssid_5]));
+  h+=frow('MAC Restrict Mode',rad('mac_mode',S.mac_mode,['Disable','Deny','Allow']));
+  h+=secHead('MAC address List');
+  if(cur.view==='addMac'){
+   h+='<div class="card" style="margin:10px 0"><h3>Add MAC address to list</h3><p style="font-size:12.5px;color:#777;margin-bottom:12px">To add a device, please enter device\'s MAC address</p>'
+   +frow('MAC Address',sel('mac_custom','Custom',['Custom'])+inp('mac_new','','text'))
+   +'<div class="btnRow"><button class="btnCancel" onclick="cur.view=null;render()">Cancel</button><button class="btnApply" onclick="addMac()">OK</button></div></div>';
+  }else{
+   h+='<table class="tbl"><tr><th>#</th><th>MAC Address</th><th>Modify</th></tr>';
+   if(!S.macs.length)h+='<tr><td colspan="3" class="emptyMsg">No entries</td></tr>';
+   S.macs.forEach(function(m,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(m)+'</td><td><span class="editIc" onclick="delMac('+i+')">&#128465;</span></td></tr>'});
+   h+='</table><span class="addLink" onclick="cur.view=\'addMac\';render()">+ Add new MAC address</span>'+btns();
+  }
+ }else if(cur.tab==='WPS'){
+  h+=desc('WiFi Protected Setup (WPS) is an easy way to quickly set up a wireless network with strong security. We recommend you use Push Button Configuration (PBC).');
+  h+=secHead('General')+frow('WPS',tog('wps',S.wps))+btns();
+ }else if(cur.tab==='Guest/More AP'){
+  h+=desc('Use this screen to configure additional wireless networks (Guest / More AP).');
+  h+='<table class="tbl"><tr><th>#</th><th>SSID</th><th>Band</th><th>Security</th><th>Status</th><th>Modify</th></tr>'
+  +'<tr><td>1</td><td>'+esc(S.guest_24)+'</td><td>2.4GHz</td><td>WPA2-PSK</td><td>'+(S.dash_guest?'On':'Off')+'</td><td><span class="editIc">&#9998;</span></td></tr>'
+  +'<tr><td>2</td><td>'+esc(S.guest_5)+'</td><td>5GHz</td><td>WPA2-PSK</td><td>'+(S.dash_guest?'On':'Off')+'</td><td><span class="editIc">&#9998;</span></td></tr></table>'+btns();
+ }else if(cur.tab==='WMM'){
+  h+=desc('WiFi MultiMedia (WMM) provides QoS for wireless traffic.');
+  h+=frow('WMM',tog('wmm',true))+btns();
+ }else if(cur.tab==='Others'){
+  h+=desc('Use this screen to configure advanced wireless settings.');
+  h+=frow('RTS Threshold',inp('wl_rts','2347','number'));
+  h+=frow('Fragmentation Threshold',inp('wl_frag','2346','number'));
+  h+=frow('Beacon Interval',inp('wl_beacon','100','number'));
+  h+=frow('DTIM Interval',inp('wl_dtim','1','number'));
+  h+=btns();
+ }else{
+  h+=desc('Use this screen to view the channel utilization of the wireless network.');
+  h+='<table class="tbl"><tr><th>Channel</th><th>Utilization</th><th>Interference</th></tr>'
+  +(is24?'<tr><td>1</td><td>35%</td><td>Medium</td></tr><tr><td>6</td><td>52%</td><td>High</td></tr><tr><td>11</td><td>18%</td><td>Low</td></tr>'
+        :'<tr><td>36</td><td>12%</td><td>Low</td></tr><tr><td>40</td><td>9%</td><td>Low</td></tr><tr><td>149</td><td>21%</td><td>Low</td></tr>')
+  +'</table>';
+ }
+ return h;
+};
+function addMac(){collect();var v=(S.mac_new||'').trim();if(!v){toast('Enter a MAC address');return}S.macs.push(v);S.mac_new='';cur.view=null;save();render()}
+function delMac(i){S.macs.splice(i,1);save();render()}
+
+/* ----- Home Networking ----- */
+P['net|Home Networking']=function(){
+ var h=title('Home Networking')+tabs(['LAN Setup','Static DHCP','UPnP','Additional Subnet','Wake on LAN','TFTP Server Name','Loop Guard'],cur.tab||'LAN Setup');
+ if(cur.tab==='LAN Setup'){
+  h+=desc('Use this screen to set the Local Area Network IP address and subnet mask of your Zyxel Device. Configure DHCP settings to have the Zyxel Device or a DHCP server assign IP addresses to devices.');
+  h+=secHead('Interface Group')+frow('Group Name',sel('if_group','Default',['Default']));
+  h+=secHead('LAN IP Setup');
+  h+=frow('IP Address',ip4('lan_ip',S.lan_ip));
+  h+=frow('Subnet Mask',ip4('lan_mask',S.lan_mask));
+  h+=secHead('DHCP Server State');
+  h+=frow('DHCP',rad('dhcp_state',S.dhcp_state,['Enable','Disable','DHCP Relay']));
+  h+=secHead('IP Addressing Values');
+  h+=frow('Beginning IP Address',ip4('dhcp_begin',S.dhcp_begin));
+  h+=frow('Ending IP Address',ip4('dhcp_end',S.dhcp_end));
+  h+=frow('Auto reserve IP for the same host',tog('dhcp_reserve',S.dhcp_reserve));
+  h+=secHead('DHCP Server Lease Time');
+  h+=frow('',inp('lease_d',S.lease_d,'number')+'<span class="hint">days</span>'+inp('lease_h',S.lease_h,'number')+'<span class="hint">hours</span>'+inp('lease_m',S.lease_m,'number')+'<span class="hint">minutes</span>');
+  h+=secHead('DNS Values');
+  h+=frow('DNS',rad('dns_val',S.dns_val,['DNS Proxy','Static','From ISP']));
+  h+=secHead('LAN IPv6 Mode Setup');
+  h+=frow('IPv6 Active',tog('lan_v6',S.lan_v6));
+  h+=btns();
+ }else if(cur.tab==='UPnP'){
+  h+=desc('Universal Plug and Play (UPnP) is a distributed, open networking standard that uses TCP/IP for simple peer-to-peer network connectivity between devices. A UPnP device can dynamically join a network, obtain an IP address, convey its capabilities, and learn about other devices on the network. A device can then leave a network smoothly and automatically when it is no longer in use.');
+  h+=secHead('UPnP State')+frow('UPnP',tog('upnp',S.upnp));
+  h+=secHead('UPnP NAT-T State')+frow('UPnP NAT-T',tog('upnp_natt',S.upnp_natt));
+  h+=btns();
+ }else if(cur.tab==='Static DHCP'){
+  h+=desc('Use this screen to assign fixed IP addresses to specific LAN devices.');
+  h+='<table class="tbl"><tr><th>#</th><th>MAC Address</th><th>IP Address</th><th>Modify</th></tr>';
+  if(!S.static_dhcp.length)h+='<tr><td colspan="4" class="emptyMsg">No entries</td></tr>';
+  S.static_dhcp.forEach(function(r,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.mac)+'</td><td>'+esc(r.ip)+'</td><td><span class="editIc" onclick="delStatic('+i+')">&#128465;</span></td></tr>'});
+  h+='</table><span class="addLink" onclick="addStatic()">+ Add New Entry</span>'+btns();
+ }else{
+  h+=desc('Use this screen to configure '+esc(cur.tab)+' settings.');
+  h+='<div class="emptyMsg">No entries configured.</div>'+btns();
+ }
+ return h;
+};
+function addStatic(){var mac=prompt('MAC Address (e.g. 00:A0:C5:00:00:02):');if(!mac)return;var ip=prompt('IP Address:','192.168.1.100');if(!ip)return;S.static_dhcp.push({mac:mac,ip:ip});save();render()}
+function delStatic(i){S.static_dhcp.splice(i,1);save();render()}
+
+/* ----- Routing / Vlan / Interface / USB ----- */
+P['net|Routing']=function(){
+ return title('Routing')+desc('Use this screen to configure static routing rules.')
+ +'<table class="tbl"><tr><th>#</th><th>Destination</th><th>Subnet Mask</th><th>Gateway</th><th>Interface</th><th>Modify</th></tr><tr><td colspan="6" class="emptyMsg">No entries</td></tr></table>'
+ +'<span class="addLink" onclick="toast(\'Static route added (simulation)\')">+ Add New Rule</span>'+btns();
+};
+P['net|Vlan Group']=function(){
+ return title('Vlan Group')+desc('Use this screen to configure VLAN groups.')
+ +'<table class="tbl"><tr><th>#</th><th>Group Name</th><th>VLAN ID</th><th>Members</th><th>Modify</th></tr><tr><td>1</td><td>Default</td><td>-</td><td>LAN1-LAN4, WLAN</td><td><span class="editIc">&#9998;</span></td></tr></table>'+btns();
+};
+P['net|Interface Grouping']=function(){
+ return title('Interface Grouping')+desc('Use this screen to group interfaces together.')
+ +'<table class="tbl"><tr><th>#</th><th>Group Name</th><th>WAN Interface</th><th>LAN Interfaces</th><th>Modify</th></tr><tr><td>1</td><td>Default</td><td>WAN1</td><td>LAN1, LAN2, LAN3, LAN4, WLAN0, WLAN1</td><td><span class="editIc">&#9998;</span></td></tr></table>'+btns();
+};
+P['net|USB Service']=function(){
+ return title('USB Service')+desc('Use this screen to share files from a USB storage device.')
+ +secHead('File Sharing')+frow('File Sharing',tog('usb_fs',false))
+ +'<div class="emptyMsg">No USB device connected.</div>'+btns();
+};
+
+/* ----- NAT ----- */
+P['net|NAT']=function(){
+ var h=title('NAT')+tabs(['Port Forwarding','Port Triggering','DMZ','ALG','Address Mapping','Sessions'],cur.tab||'Port Forwarding');
+ if(cur.tab==='Port Forwarding'){
+  if(cur.view==='addRule'){
+   h+='<button class="backBtn" onclick="cur.view=null;render()">&#10094;</button>'+title('Add New Rule');
+   h+=frow('Active',tog('rule_active',true));
+   h+=frow('Service Name',inp('rule_name',''));
+   h+=frow('WAN Interface',sel('rule_wan','Default',['Default','WAN1','WAN2']));
+   h+=frow('Start Port',inp('rule_sp','','number'));
+   h+=frow('End Port',inp('rule_ep','','number'));
+   h+=frow('Translation Start Port',inp('rule_tsp','','number'));
+   h+=frow('Translation End Port',inp('rule_tep','','number'));
+   h+=frow('Server IP Address',ip4('rule_ip','0.0.0.0'));
+   h+=frow('Configure Originating IP',chk('rule_oip_en',false,'Enable'));
+   h+=frow('Protocol',sel('rule_proto','TCP',['TCP','UDP','TCP/UDP']));
+   h+='<div class="btnRow"><button class="btnCancel" onclick="cur.view=null;render()">Cancel</button><button class="btnApply" onclick="addRule()">OK</button></div>';
+   return h;
+  }
+  h+=desc('Use this screen to forward incoming service requests to the server(s) on your local network (for example, gaming, P2P, or servers).');
+  h+='<span class="addLink" onclick="cur.view=\'addRule\';render()">+ Add New Rule</span>';
+  h+='<table class="tbl"><tr><th>#</th><th>Status</th><th>Service Name</th><th>Originating IP</th><th>WAN Interface</th><th>Server IP Address</th><th>Start Port</th><th>End Port</th><th>Translation Start Port</th><th>Translation End Port</th><th>Protocol</th><th>Modify</th></tr>';
+  if(!S.rules.length)h+='<tr><td colspan="12" class="emptyMsg">No entries</td></tr>';
+  S.rules.forEach(function(r,i){h+='<tr><td>'+(i+1)+'</td><td>'+(r.active?'On':'Off')+'</td><td>'+esc(r.name)+'</td><td>Any</td><td>'+esc(r.wan)+'</td><td>'+esc(r.ip)+'</td><td>'+esc(r.sp)+'</td><td>'+esc(r.ep)+'</td><td>'+esc(r.tsp||r.sp)+'</td><td>'+esc(r.tep||r.ep)+'</td><td>'+esc(r.proto)+'</td><td><span class="editIc" onclick="delRule('+i+')">&#128465;</span></td></tr>'});
+  h+='</table><div class="noteBox">Note: TCP port 7547 is reserved for system use.</div>';
+ }else if(cur.tab==='DMZ'){
+  h+=desc('Use this screen to specify the IP address of a default server to receive packets from ports not specified in the <b>Port Triggering</b> screen. The DMZ (DeMilitarized Zone) is a network between the WAN and the LAN that is accessible to devices on both the WAN and LAN with firewall protection. Devices on the WAN can initiate connections to devices on the DMZ but not to those on the LAN.<br><br>You can put public servers, such as email, web, and FTP servers, on the DMZ to provide services on both the WAN and LAN. To use this feature, you first need to assign a DMZ host.');
+  h+=frow('Default Server Address',ip4('dmz_ip',S.dmz_ip));
+  h+='<div class="noteBox">Enter the IP address of the default server in the <b>Default Server Address</b> field, and click <b>Apply</b> to activate the DMZ host. Otherwise, clear the IP address in the <b>Default Server Address</b> field, and click <b>Apply</b> to deactivate the DMZ host.</div>';
+  h+=btns();
+ }else if(cur.tab==='ALG'){
+  h+=desc('Use this screen to enable or disable Application Layer Gateway (ALG) for specific protocols.');
+  ['SIP ALG','FTP ALG','H.323 ALG','PPTP ALG','RTSP ALG','IPsec ALG'].forEach(function(a,i){h+=frow(a,tog('alg_'+i,i<3))});
+  h+=btns();
+ }else if(cur.tab==='Port Triggering'){
+  h+=desc('Use this screen to configure port triggering rules.');
+  h+='<table class="tbl"><tr><th>#</th><th>Service Name</th><th>Trigger Start Port</th><th>Trigger End Port</th><th>Open Start Port</th><th>Open End Port</th><th>Protocol</th><th>Modify</th></tr><tr><td colspan="8" class="emptyMsg">No entries</td></tr></table><span class="addLink" onclick="toast(\'Port triggering rule added (simulation)\')">+ Add New Rule</span>';
+ }else if(cur.tab==='Address Mapping'){
+  h+=desc('Use this screen to configure one-to-one NAT address mappings.');
+  h+='<table class="tbl"><tr><th>#</th><th>Global IP</th><th>Local IP</th><th>Modify</th></tr><tr><td colspan="4" class="emptyMsg">No entries</td></tr></table>';
+ }else{
+  h+=desc('Use this screen to view active NAT sessions.');
+  h+='<table class="tbl"><tr><th>#</th><th>Protocol</th><th>Source</th><th>Destination</th><th>State</th></tr><tr><td>1</td><td>TCP</td><td>192.168.1.33:51240</td><td>142.250.185.78:443</td><td>ESTABLISHED</td></tr><tr><td>2</td><td>UDP</td><td>192.168.1.33:53</td><td>192.168.1.1:53</td><td>ACTIVE</td></tr></table>';
+ }
+ return h;
+};
+function addRule(){collect();if(!S.rule_name){toast('Enter a service name');return}
+ S.rules.push({active:S.rule_active,name:S.rule_name,wan:S.rule_wan,sp:S.rule_sp,ep:S.rule_ep,tsp:S.rule_tsp,tep:S.rule_tep,ip:S.rule_ip,proto:S.rule_proto});
+ cur.view=null;save();render()}
+function delRule(i){S.rules.splice(i,1);save();render()}
+
+/* ----- DNS ----- */
+P['net|DNS']=function(){
+ var h=title('DNS')+tabs(['DNS Entry','Dynamic DNS'],cur.tab||'Dynamic DNS');
+ if(cur.tab==='Dynamic DNS'){
+  h+=desc('Dynamic DNS can update your current dynamic IP address mapping to a hostname. Use this screen to configure a DDNS service provider on your Zyxel Device.');
+  h+=secHead('Dynamic DNS Setup');
+  h+=frow('Dynamic DNS',rad('ddns_state',S.ddns_state,['Enable','Disable'])+'<span class="hint">(Settings are invalid when disable)</span>');
+  h+=frow('Service Provider',sel('ddns_prov',S.ddns_prov,['www.DynDNS.com','www.no-ip.com','www.dlinkddns.com','Custom']));
+  h+=frow('Host Name',inp('ddns_host',S.ddns_host));
+  h+=frow('Username',inp('ddns_user',S.ddns_user));
+  h+=frow('Password',pw('ddns_pass',S.ddns_pass));
+  h+=frow('',chk('ddns_wild',S.ddns_wild,'Enable Wildcard Option'));
+  h+=frow('',chk('ddns_off',S.ddns_off,'Enable Off Line Option (Only applies to custom DNS)'));
+  h+=secHead('Dynamic DNS Status');
+  h+='<table class="kv"><tr><td>User Authentication Result</td><td>-</td></tr><tr><td>Last Updated Time</td><td>-</td></tr><tr><td>Current Dynamic IP</td><td>-</td></tr></table>';
+  h+=btns();
+ }else{
+  h+=desc('Use this screen to configure static DNS entries.');
+  h+='<table class="tbl"><tr><th>#</th><th>Host Name</th><th>IP Address</th><th>Modify</th></tr>';
+  if(!S.dns_entries.length)h+='<tr><td colspan="4" class="emptyMsg">No entries</td></tr>';
+  S.dns_entries.forEach(function(r,i){h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.host)+'</td><td>'+esc(r.ip)+'</td><td><span class="editIc" onclick="delDns('+i+')">&#128465;</span></td></tr>'});
+  h+='</table><span class="addLink" onclick="addDns()">+ Add New Entry</span>'+btns();
+ }
+ return h;
+};
+function addDns(){var host=prompt('Host Name:');if(!host)return;var ip=prompt('IP Address:','192.168.1.10');if(!ip)return;S.dns_entries.push({host:host,ip:ip});save();render()}
+function delDns(i){S.dns_entries.splice(i,1);save();render()}
+
+/* ----- Security ----- */
+P['sec|Firewall']=function(){
+ var h=title('Firewall')+tabs(['General','Protocol','Access Control','Dos'],cur.tab||'General');
+ if(cur.tab==='General'){
+  h+=desc('Use the firewall to protect your Zyxel Device and network from attacks by hackers on the Internet and control access to it. Use this screen to set the security level of the firewall on the Zyxel Device. Firewall rules are grouped based on the direction of travel of packets to which they apply. A higher firewall level means more restrictions on the Internet activities you can perform.');
+  h+=frow('IPv4 Firewall',tog('fw4',S.fw4));
+  h+=frow('IPv6 Firewall',tog('fw6',S.fw6));
+  h+=secHead('Security Level');
+  h+='<div class="slider3">'+['Low','Medium (Recommended)','High'].map(function(l){var v=l.indexOf('Medium')===0?'Medium':l;return '<div class="'+(S.fw_level===v?'on':'')+'" onclick="setFw(\''+v+'\')">'+esc(l)+'</div>'}).join('')+'</div>';
+  h+='<table class="kv" style="max-width:480px"><tr><td>LAN to WAN</td><td>'+(S.fw_level==='High'?'&#10007;':'&#10003;')+'</td></tr><tr><td>WAN to LAN</td><td>&#10007;</td></tr></table>';
+  h+=btns();
+ }else{
+  h+=desc('Use this screen to configure '+esc(cur.tab)+' firewall rules.');
+  h+='<table class="tbl"><tr><th>#</th><th>Rule Name</th><th>Direction</th><th>Action</th><th>Modify</th></tr><tr><td colspan="5" class="emptyMsg">No entries</td></tr></table><span class="addLink" onclick="toast(\'Rule added (simulation)\')">+ Add New Rule</span>'+btns();
+ }
+ return h;
+};
+function setFw(v){collect();S.fw_level=v;save();render()}
+P['sec|MAC Filter']=function(){
+ return title('MAC Filter')+desc('Use this screen to allow or deny LAN devices by MAC address.')
+ +'<table class="tbl"><tr><th>#</th><th>MAC Address</th><th>Action</th><th>Modify</th></tr><tr><td colspan="4" class="emptyMsg">No entries</td></tr></table><span class="addLink" onclick="toast(\'MAC filter added (simulation)\')">+ Add New Entry</span>'+btns();
+};
+P['sec|Scheduler Rule']=function(){
+ return title('Scheduler Rule')+desc('Use this screen to define time schedules for rules.')
+ +'<table class="tbl"><tr><th>#</th><th>Rule Name</th><th>Days</th><th>Time</th><th>Modify</th></tr><tr><td colspan="5" class="emptyMsg">No entries</td></tr></table><span class="addLink" onclick="toast(\'Scheduler rule added (simulation)\')">+ Add New Rule</span>'+btns();
+};
+P['sec|Certificates']=function(){
+ return title('Certificates')+desc('Use this screen to manage local certificates.')
+ +'<table class="tbl"><tr><th>#</th><th>Certificate Name</th><th>Issuer</th><th>Valid To</th><th>Modify</th></tr><tr><td colspan="5" class="emptyMsg">No certificates</td></tr></table>';
+};
+
+/* ----- VoIP ----- */
+P['voip|SIP']=function(){
+ var h=title('SIP')+tabs(['SIP Account','SIP Service Provider'],cur.tab||'SIP Account');
+ if(cur.tab==='SIP Account'){
+  h+=desc('In order to make Internet phone calls, a valid SIP account is essential. You may need to consult your SIP service provider for the following settings. This configuration should be used in conjunction with SIP Service Provider.');
+  h+='<table class="tbl"><tr><th>#</th><th>SIP Account</th><th>SIP Number</th><th>Active</th><th>Modify</th></tr>'
+  +'<tr><td>1</td><td>SIP1</td><td>2191009008</td><td>Y</td><td><span class="editIc">&#9998;</span></td></tr>'
+  +'<tr><td>2</td><td>SIP2</td><td>ChangeMe</td><td>N</td><td><span class="editIc">&#9998;</span></td></tr></table>'
+  +'<span class="addLink" onclick="toast(\'SIP account added (simulation)\')">+ Add New Account!</span>';
+ }else{
+  h+='<div class="desc">Service Provider Selection | <b>'+esc(S.sip_name)+'</b></div>';
+  h+=secHead('General');
+  h+=frow('SIP Service Provider',chk('sip_enabled',S.sip_enabled,'Enable SIP Service Provider'));
+  h+=frow('SIP Service Provider Name',inp('sip_name',S.sip_name));
+  h+=frow('SIP Local Port',inp('sip_local',S.sip_local,'number'));
+  h+=frow('SIP Proxy Server Address',inp('sip_proxy',S.sip_proxy));
+  h+=frow('SIP Proxy Server Port',inp('sip_proxy_port',S.sip_proxy_port,'number'));
+  h+=frow('SIP REGISTRAR Server Address',inp('sip_reg',S.sip_reg));
+  h+=frow('SIP REGISTRAR Server Port',inp('sip_reg_port',S.sip_reg_port,'number'));
+  h+=frow('SIP Service Domain',inp('sip_domain',S.sip_domain));
+  h+=btns();
+ }
+ return h;
+};
+P['voip|Phone']=function(){
+ if(cur.view==='phoneEdit'){
+  var h='<button class="backBtn" onclick="cur.view=null;render()">&#10094;</button>'+title('Phone Device Edit');
+  h+=secHead('SIP Account to Make Outgoing Call');
+  h+='<table class="tbl"><tr><th></th><th>SIP Account</th><th>SIP Number</th></tr>'
+  +'<tr><td><label class="rad"><input type="radio" name="r_phone_out" data-key="phone_out" value="SIP1"'+(S.phone_out==='SIP1'?' checked':'')+'></label></td><td>SIP1</td><td>2191009008</td></tr>'
+  +'<tr><td><label class="rad"><input type="radio" name="r_phone_out" data-key="phone_out" value="SIP2"'+(S.phone_out==='SIP2'?' checked':'')+'></label></td><td>SIP2</td><td>ChangeMe</td></tr></table>';
+  h+=secHead('SIP Account(s) to Receive Incoming Call');
+  h+='<table class="tbl"><tr><th></th><th>SIP Account</th><th>SIP Number</th></tr>'
+  +'<tr><td>'+chk('phone_in_1',S.phone_in_1)+'</td><td>SIP1</td><td>2191009008</td></tr>'
+  +'<tr><td>'+chk('phone_in_2',S.phone_in_2)+'</td><td>SIP2</td><td>ChangeMe</td></tr></table>';
+  h+=secHead('Immediate Dial Enable');
+  h+=frow('',chk('phone_immdial',S.phone_immdial,'Immediate Dial Enable'));
+  h+='<div class="btnRow"><button class="btnCancel" onclick="cur.view=null;render()">Cancel</button><button class="btnApply" onclick="applyAll()">OK</button></div>';
+  return h;
+ }
+ return title('Phone')+desc('Use this screen to map SIP account(s) and phone(s). Each SIP account number will be used for the corresponding phone device.')
+ +'<table class="tbl"><tr><th>Phone Device</th><th>Incoming SIP Number</th><th>Outgoing SIP Account</th><th>Modify</th></tr>'
+ +'<tr><td>PHONE1</td><td>2191009008</td><td>'+esc(S.phone_out)+'</td><td><span class="editIc" onclick="cur.view=\'phoneEdit\';render()">&#9998;</span></td></tr>'
+ +'<tr><td>PHONE2</td><td>ChangeMe</td><td>SIP2</td><td><span class="editIc" onclick="cur.view=\'phoneEdit\';render()">&#9998;</span></td></tr></table>';
+};
+P['voip|Call Rule']=function(){
+ return title('Call Rule')+desc('Use this screen to configure call rules (speed dial, call barring).')
+ +'<table class="tbl"><tr><th>#</th><th>Rule Name</th><th>Prefix</th><th>Action</th><th>Modify</th></tr><tr><td colspan="5" class="emptyMsg">No entries</td></tr></table><span class="addLink" onclick="toast(\'Call rule added (simulation)\')">+ Add New Rule</span>';
+};
+P['voip|Call History']=function(){
+ var h=title('Call History')+tabs(['Call History','Call Summary'],cur.tab||'Call History');
+ if(cur.tab==='Call History'){
+  h+=desc('Call History page shows the information of previous call.');
+  h+='<div class="frow"><label>Classify:</label>'+sel('call_class',S.call_class,['All','Incoming','Outgoing','Missed'])
+  +'<span style="margin-left:auto;display:flex;gap:14px;font-size:12px;color:#888"><span style="cursor:pointer" onclick="clearCalls()">&#9003; Clear List</span><span style="cursor:pointer" onclick="render()">&#8635; Refresh</span><span style="cursor:pointer" onclick="toast(\'Exported (simulation)\')">&#8682; Export</span></span></div>';
+  h+='<div style="font-size:12px;color:#777;margin:6px 0"><span style="color:#4caf50">&#128222;&#8595; Incoming</span> &nbsp; <span style="color:#4caf50">&#128222;&#8593; Outgoing</span> &nbsp; <span style="color:#d32f2f">&#128222;&#8595; Missed</span></div>';
+  h+='<table class="tbl"><tr><th>Type</th><th>Date</th><th>Name</th><th>Number</th><th>Phone Device</th><th>Outgoing Number</th><th>Duration (hh:mm:ss)</th><th>Modify</th></tr>'
+  +'<tr><td style="color:#4caf50">&#8593;</td><td>09-19-2022 11:29:35</td><td>-</td><td>0912xxxxxxx</td><td>PHONE1</td><td>2191009008</td><td>00:00:00</td><td><span class="editIc" onclick="toast(\'Deleted\')">&#128465;</span></td></tr>'
+  +'<tr><td style="color:#4caf50">&#8595;</td><td>09-19-2022 11:29:24</td><td>-</td><td>021xxxxxxx</td><td>PHONE1</td><td>2191009008</td><td>00:00:00</td><td><span class="editIc" onclick="toast(\'Deleted\')">&#128465;</span></td></tr></table>';
+ }else{
+  h+=desc('Call Summary shows statistics of calls.');
+  h+='<table class="kv" style="max-width:420px"><tr><td>Total Incoming</td><td>1</td></tr><tr><td>Total Outgoing</td><td>1</td></tr><tr><td>Total Missed</td><td>0</td></tr><tr><td>Total Duration</td><td>00:00:00</td></tr></table>';
+ }
+ return h;
+};
+function clearCalls(){toast('Call list cleared (simulation)')}
+
+/* ----- System Monitor ----- */
+P['mon|Log']=function(){
+ return title('Log')+desc('Use this screen to view system logs.')
+ +'<table class="tbl"><tr><th>#</th><th>Time</th><th>Level</th><th>Message</th></tr>'
+ +'<tr><td>1</td><td>2025-11-20 09:14:02</td><td>Info</td><td>WAN1 PPPoE connected, IP assigned</td></tr>'
+ +'<tr><td>2</td><td>2025-11-20 09:13:58</td><td>Info</td><td>GPON link up, RX power -18.57 dBm</td></tr>'
+ +'<tr><td>3</td><td>2025-11-20 09:13:40</td><td>Info</td><td>System started, firmware V5.41(ACB8.1)G0</td></tr></table>';
+};
+P['mon|Traffic Status']=function(){
+ return title('Traffic Status')+desc('Use this screen to view interface traffic statistics.')
+ +'<table class="tbl"><tr><th>Interface</th><th>RX Packets</th><th>TX Packets</th><th>RX Bytes</th><th>TX Bytes</th></tr>'
+ +'<tr><td>WAN1</td><td>1,245,302</td><td>845,112</td><td>1.2 GB</td><td>320 MB</td></tr>'
+ +'<tr><td>LAN</td><td>845,112</td><td>1,245,302</td><td>320 MB</td><td>1.2 GB</td></tr>'
+ +'<tr><td>WLAN0 (2.4G)</td><td>512,400</td><td>698,220</td><td>210 MB</td><td>780 MB</td></tr>'
+ +'<tr><td>WLAN1 (5G)</td><td>332,712</td><td>547,082</td><td>110 MB</td><td>420 MB</td></tr></table>';
+};
+P['mon|VoIP Status']=function(){
+ return title('VoIP Status')+desc('Use this screen to view VoIP registration status.')
+ +'<table class="tbl"><tr><th>SIP Account</th><th>SIP Number</th><th>Registration</th><th>Proxy</th></tr>'
+ +'<tr><td>SIP1</td><td>2191009008</td><td style="color:#4caf50">Registered</td><td>voice.shatel.ir:5060</td></tr>'
+ +'<tr><td>SIP2</td><td>ChangeMe</td><td style="color:#d32f2f">Not Registered</td><td>-</td></tr></table>';
+};
+P['mon|ARP Table']=function(){
+ return title('ARP Table')+desc('Use this screen to view the ARP table.')
+ +'<table class="tbl"><tr><th>#</th><th>IP Address</th><th>MAC Address</th><th>Interface</th></tr>'
+ +'<tr><td>1</td><td>192.168.1.33</td><td>A4:83:E7:2F:11:0C</td><td>LAN</td></tr>'
+ +'<tr><td>2</td><td>192.168.1.41</td><td>DC:A6:32:9B:4E:77</td><td>WLAN0</td></tr>'
+ +'<tr><td>3</td><td>192.168.1.52</td><td>B8:27:EB:5A:C3:19</td><td>WLAN1</td></tr></table>';
+};
+P['mon|Routing Table']=function(){
+ return title('Routing Table')+desc('Use this screen to view the routing table.')
+ +'<table class="tbl"><tr><th>#</th><th>Destination</th><th>Gateway</th><th>Interface</th><th>Metric</th></tr>'
+ +'<tr><td>1</td><td>0.0.0.0/0</td><td>172.26.160.1</td><td>WAN1</td><td>1</td></tr>'
+ +'<tr><td>2</td><td>192.168.1.0/24</td><td>0.0.0.0</td><td>LAN</td><td>0</td></tr></table>';
+};
+P['mon|PON Status']=function(){
+ return title('PON Status')+desc('Use this screen to view the current PON transceiver status.')
+ +secHead('PON Information')
+ +'<table class="kv" style="max-width:560px">'
+ +'<tr><td>GPON serial number</td><td>ZYXE8CAD5831</td></tr>'
+ +'<tr><td>RX power signal</td><td><b>-18.57 dBm</b></td></tr>'
+ +'<tr><td>TX power signal</td><td>2.85 dBm</td></tr>'
+ +'<tr><td>Temperature</td><td>52.79 &deg;C</td></tr>'
+ +'<tr><td>Voltage</td><td>3.28 V</td></tr></table>';
+};
+
+/* ----- Maintenance ----- */
+P['maint|System']=function(){
+ return title('System')+desc('Use this screen to view system information.')
+ +'<table class="kv" style="max-width:560px">'
+ +'<tr><td>Model Name</td><td>PMG5617T20B2</td></tr>'
+ +'<tr><td>Firmware Version</td><td>V5.41(ACB8.1)G0</td></tr>'
+ +'<tr><td>System Uptime</td><td>7 days 23 hours 8 mins 17 secs</td></tr>'
+ +'<tr><td>LAN MAC Address</td><td>78:C5:7D:F8:39:E0</td></tr>'
+ +'<tr><td>GPON Serial Number</td><td>ZYXE8CAD5831</td></tr>'
+ +'<tr><td>GPON WAN</td><td>1Gbps/2.5Gbps</td></tr></table>';
+};
+P['maint|User Account']=function(){
+ if(cur.view==='uaEdit'){
+  var h='<button class="backBtn" onclick="cur.view=null;render()">&#10094;</button>'+title('User Account Edit');
+  h+=frow('Active',tog('ua_active',true));
+  h+=frow('User Name',inp('ua_name','admin','text',true));
+  h+=frow('Old Password',pw('ua_old',''));
+  h+=frow('New Password',pw('ua_new',''));
+  h+=frow('Verify Password',pw('ua_verify',''));
+  h+=frow('Retry Times',inp('ua_retry',S.ua_retry,'number')+'<span class="hint">(0~5), 0 : Not limit</span>');
+  h+=frow('Idle Timeout',inp('ua_idle',S.ua_idle,'number')+'<span class="hint">Minute(s)(1~60)</span>');
+  h+=frow('Lock Period',inp('ua_lock',S.ua_lock,'number')+'<span class="hint">Minute(s)(5~90)</span>');
+  h+=frow('Remote Privilege',rad('ua_priv',S.ua_priv,['LAN','WAN','LAN/WAN']));
+  h+='<div class="btnRow"><button class="btnCancel" onclick="cur.view=null;render()">Cancel</button><button class="btnApply" onclick="applyAll()">OK</button></div>';
+  return h;
+ }
+ return title('User Account')+desc('Use this screen to manage user accounts for accessing the Zyxel Device.')
+ +'<table class="tbl"><tr><th>#</th><th>User Name</th><th>Remote Privilege</th><th>Modify</th></tr>'
+ +'<tr><td>1</td><td>admin</td><td>'+esc(S.ua_priv)+'</td><td><span class="editIc" onclick="cur.view=\'uaEdit\';render()">&#9998;</span></td></tr></table>';
+};
+P['maint|Remote Management']=function(){
+ var h=title('Remote Management')+tabs(['MGMT Services','Trust Domain'],cur.tab||'MGMT Services');
+ if(cur.tab==='MGMT Services'){
+  h+=desc('Remote MGMT enables various approaches to access this device remotely from a WAN and/or LAN connection.');
+  h+=secHead('Service Control');
+  h+=frow('WAN Interface used for services',rad('mgmt_wan',S.mgmt_wan,['Any_WAN','Multi_WAN']));
+  h+='<div class="frow"><label></label><span style="display:flex;flex-wrap:wrap;gap:10px">';
+  for(var i=1;i<=8;i++)h+='<label class="chk"><input type="checkbox" disabled>WAN'+i+'</label>';
+  h+='</span></div>';
+  var rows=[['HTTP',80,true,true],['HTTPS',443,true,true],['FTP',21,true,false],['TELNET',23,true,true],['SSH',22,true,true],['SNMP',161,true,false],['PING','',true,false]];
+  h+='<table class="tbl"><tr><th>Service</th><th>LAN/WLAN</th><th>WAN</th><th>Trust Domain</th><th>Port</th></tr>';
+  rows.forEach(function(r,i){
+   h+='<tr><td>'+r[0]+'</td><td>'+chk('mgmt_lan_'+i,r[2],'Enable')+'</td><td>'+chk('mgmt_wan_'+i,r[3],'Enable')+'</td><td>'+chk('mgmt_td_'+i,false,'Enable')+'</td><td>'+(r[1]===''?'<input type="text" style="width:70px;padding:5px" disabled>':inp('mgmt_port_'+i,String(r[1]),'number'))+'</td></tr>';
+  });
+  h+='</table>'+btns();
+ }else{
+  h+=desc('Use this screen to configure trusted domains for remote management.');
+  h+='<table class="tbl"><tr><th>#</th><th>Trust Domain</th><th>Modify</th></tr><tr><td colspan="3" class="emptyMsg">No entries</td></tr></table><span class="addLink" onclick="toast(\'Trust domain added (simulation)\')">+ Add New Entry</span>'+btns();
+ }
+ return h;
+};
+P['maint|TR-069 Client']=function(){
+ var h=title('TR-069 Client')+desc('Use this screen to configure the TR-069 (CWMP) client for remote management by an Auto Configuration Server (ACS).');
+ h+=frow('CWMP Active',tog('cwmp',S.cwmp));
+ h+=frow('Inform',tog('inform',S.inform));
+ h+=frow('Inform Interval',inp('inform_int',S.inform_int,'number'));
+ h+=frow('IP Protocol',rad('tr_ipproto',S.tr_ipproto,['TR069 on IPv4 Only','TR069 on IPv6 Only','Auto Select']));
+ h+=frow('ACS URL',inp('acs_url',S.acs_url)+'<span class="hint">(URL or IPv4 Address / Global IPv6 Address)</span>');
+ h+=frow('ACS User Name',inp('acs_user',S.acs_user));
+ h+=frow('ACS Password',pw('acs_pass',S.acs_pass));
+ h+=frow('WAN Interface Used by TR-069 Client',rad('tr_wan',S.tr_wan,['Any_WAN','Multi_WAN']));
+ h+='<div class="frow"><label></label><span style="display:flex;flex-wrap:wrap;gap:10px">';
+ for(var i=1;i<=8;i++)h+='<label class="chk"><input type="checkbox" checked disabled>WAN'+i+'</label>';
+ h+='</span></div>';
+ h+=frow('Display SOAP Messages on Serial Console',tog('tr_soap',S.tr_soap));
+ h+=frow('Connection Request Authentication',tog('tr_crauth',S.tr_crauth));
+ h+=frow('Connection Request User Name',inp('tr_cruser',S.tr_cruser));
+ h+=frow('Connection Request Password',pw('tr_crpass',S.tr_crpass));
+ h+=frow('Connection Request URL','<span class="hint">http://172.26.165.138:7547/BAB82E5594DDE6EA358479919CB396</span>');
+ h+=frow('Validate ACS certificate',tog('tr_validate',S.tr_validate));
+ h+=frow('Local Certificate Used by TR-069 Client',sel('tr_cert',S.tr_cert,['','Local_Cert_1']));
+ return h+btns();
+};
+P['maint|SNMP']=function(){
+ return title('SNMP')+desc('Use this screen to configure SNMP agent settings.')
+ +frow('SNMP',tog('snmp_on',false))+frow('SNMP Port',inp('snmp_port','161','number'))
+ +frow('Read Community',inp('snmp_read','public'))+frow('Write Community',inp('snmp_write','private'))+btns();
+};
+P['maint|Time']=function(){
+ return title('Time')+desc('Use this screen to configure the system time and time zone.')
+ +frow('Time Zone',sel('sys_tz','(GMT+03:30) Tehran',['(GMT+01:00) Amsterdam, Berlin','(GMT+03:30) Tehran','(GMT+04:00) Dubai','(GMT+00:00) London']))
+ +frow('NTP',tog('ntp_on',true))+frow('NTP Server',inp('ntp_srv','pool.ntp.org'))+btns();
+};
+P['maint|E-mail Notification']=function(){
+ return title('E-mail Notification')+desc('Use this screen to configure e-mail alerts.')
+ +frow('Mail Notification',tog('mail_on',false))+frow('SMTP Server',inp('mail_srv',''))+frow('Mail Recipient',inp('mail_to',''))+btns();
+};
+P['maint|Log Setting']=function(){
+ return title('Log Setting')+desc('Use this screen to configure system logging.')
+ +frow('Log',tog('log_on',true))+frow('Log Level',sel('log_level','All',['All','Error','Warning','Info']))+btns();
+};
+P['maint|Firmware Upgrade']=function(){
+ return title('Firmware Upgrade')+desc('This screen lets you upload new firmware to your Zyxel Device.<br>Download the latest firmware file from the Zyxel website and upload it to your Zyxel Device using this screen. The upload process uses HTTP (Hypertext Transfer Protocol) and may take up to two minutes. After a successful upload, the Zyxel Device will reboot.')
+ +secHead('Upgrade Firmware')
+ +frow('',chk('up_restore',S.up_restore,'Restore Default Settings After Firmware Upgrade'))
+ +frow('Current Firmware Version','<span style="color:#d32f2f;font-weight:600">V5.41(ACB8.1)G0</span>')
+ +frow('File Path','<button class="btnCancel" onclick="toast(\'Browse... (simulation)\')">Browse...</button><span class="hint">No file selected.</span><button class="btnYellow" onclick="toast(\'Uploading firmware... device will reboot (simulation)\')">Upload</button>')
+ +'<div class="noteBox">Please do not power off the device during the file upload.</div>';
+};
+P['maint|Backup/Restore']=function(){
+ return title('Backup/Restore')+desc('Information related to factory default settings and backup configuration are shown in this screen. You can also use this to restore previous device configurations. Backup Configuration allows you to back up (save) the Zyxel Device\'s current configuration to a file on your computer. Once your Zyxel Device is configured and functioning properly, it is highly recommended that you back up your configuration file before making configuration changes. Restore Configuration allows you to upload a new or previously saved configuration file from your computer to your Zyxel Device.')
+ +secHead('Backup Configuration')
+ +'<p style="font-size:12.5px;color:#777;margin-bottom:10px">Click Backup to save the current configuration of your system to your computer.</p>'
+ +'<button class="btnYellow" onclick="toast(\'Configuration backed up (simulation)\')">Backup</button>'
+ +secHead('Restore Configuration')
+ +'<p style="font-size:12.5px;color:#777;margin-bottom:10px">To restore a previously saved configuration file to your system, browse to the location of the configuration file and click Upload.</p>'
+ +frow('File Path','<button class="btnCancel" onclick="toast(\'Browse... (simulation)\')">Browse...</button><span class="hint">No file selected.</span><button class="btnYellow" onclick="toast(\'Configuration restored (simulation)\')">Upload</button>')
+ +secHead('Back to Factory Default Settings')
+ +'<p style="font-size:12.5px;color:#777;line-height:1.8">Click Reset to clear all user-entered configuration information and return to factory default settings. After resetting, the<br>&bull; Password is printed on a label on the bottom of the device, written after the text \'Password\'.<br>&bull; LAN IP address will be 192.168.1.1<br>&bull; DHCP will be reset to default setting</p>'
+ +'<div style="margin-top:12px"><button class="btnYellow" onclick="factoryReset()">Reset</button></div>';
+};
+function factoryReset(){if(!confirm('Reset to factory default settings?'))return;localStorage.removeItem(LS);S=defaults();save();toast('Factory reset done');cur={sec:'status',sub:null,tab:null,view:null,editIdx:-1};render()}
+P['maint|Reboot']=function(){
+ return title('Reboot')+desc('Use this screen to restart the Zyxel Device.')
+ +'<button class="btnYellow" onclick="doReboot()">Reboot</button>';
+};
+function doReboot(){toast('Rebooting... (simulation)');setTimeout(function(){toast('Device is back online')},2500)}
+P['maint|Diagnostic']=function(){
+ return title('Diagnostic')+desc('The <b>Diagnostic</b> screens display information to help you identify problems with the Zyxel Device. Use this screen to ping, traceroute, or nslookup for troubleshooting. Ping and traceroute are used to test whether a particular host is reachable. After entering an IP address and clicking on one of the buttons to start a test, the results will be shown in the Ping/Traceroute Test area. Use nslookup to find the IP address for a host name and vice versa.')
+ +secHead('Diagnostic Test')
+ +'<div class="diagOut" id="diagOut"></div>'
+ +secHead('TCP/IP')
+ +frow('Address',inp('diag_addr','8.8.8.8'))
+ +'<div class="btnRow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'
+ +'<button class="btnYellow" onclick="runDiag(\'ping\')">Ping</button>'
+ +'<button class="btnYellow" onclick="runDiag(\'ping6\')">Ping 6</button>'
+ +'<button class="btnYellow" onclick="runDiag(\'trace\')">Traceroute</button>'
+ +'<button class="btnYellow" onclick="runDiag(\'trace6\')">Traceroute 6</button>'
+ +'<button class="btnYellow" onclick="runDiag(\'nslookup\')">Nslookup</button></div>';
+};
+function runDiag(kind){
+ collect();var addr=S.diag_addr||'8.8.8.8';var out=document.getElementById('diagOut');
+ out.textContent='Running '+kind+' to '+addr+' ...\n';
+ var n=0;var iv=setInterval(function(){
+  n++;
+  if(kind==='ping'||kind==='ping6'){
+   var t=(20+Math.random()*30).toFixed(1);
+   out.textContent+='Reply from '+addr+': bytes=64 time='+t+'ms TTL=117\n';
+   if(n>=4){clearInterval(iv);out.textContent+='\nPing statistics for '+addr+':\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)\nApproximate round trip times in milli-seconds:\n    Minimum = 21ms, Maximum = 48ms, Average = 32ms\n'}
+  }else if(kind==='trace'||kind==='trace6'){
+   var hops=['192.168.1.1','172.26.160.1','10.20.30.1','81.91.144.1',addr];
+   if(n<=hops.length){out.textContent+=String(n).padStart(2)+'    '+(5+n*7)+' ms    '+(6+n*7)+' ms    '+(5+n*7)+' ms  '+hops[n-1]+'\n'}
+   if(n>=hops.length){clearInterval(iv);out.textContent+='\nTrace complete.\n'}
+  }else{
+   clearInterval(iv);
+   out.textContent='Server:  192.168.1.1\nAddress:  192.168.1.1#53\n\nNon-authoritative answer:\nName:    '+addr+'\nAddress: 142.250.185.78\n';
+  }
+ },450);
+}
+
+/* ---------- wizard ---------- */
+var wizStep=0;
+function openWizard(){closeMenu();wizStep=0;renderWizard();document.getElementById('wizOverlay').classList.remove('hidden')}
+function closeWizard(){document.getElementById('wizOverlay').classList.add('hidden')}
+function renderWizard(){
+ var o=document.getElementById('wizOverlay');
+ var steps='<div class="wizSteps">'
+ +'<div class="wStep'+(wizStep===1?' active':'')+'"><span class="num">1</span>Time Zone</div><span class="wArrow'+(wizStep>=2?' active':'')+'">&#10095;</span>'
+ +'<div class="wStep'+(wizStep===2?' active':'')+'"><span class="num">2</span>Internet</div><span class="wArrow'+(wizStep>=3?' active':'')+'">&#10095;</span>'
+ +'<div class="wStep'+(wizStep===3?' active':'')+'"><span class="num">3</span>WiFi</div></div>';
+ var h='<div class="wizBox"><div class="brand" style="padding:14px 0">ZyXEL<span class="sep">|</span><span class="model">PMG5617T20B2</span></div>';
+ if(wizStep===0){
+  h+='<div class="wizCard"><h2>Quick Start Wizard</h2>'+steps
+  +'<p>The wizard will guide you through the basic settings of this device. This will take a few minutes to complete.</p>'
+  +'<div class="wizBtns"><span></span><button class="wizNext" onclick="wizStep=1;renderWizard()">Let\'s go</button></div>'
+  +'<button class="wizSkip" onclick="closeWizard()">Skip</button></div>';
+ }else if(wizStep===1){
+  h+='<div class="wizCard">'+steps
+  +frow('Time Zone',sel('wiz_tz',S.wiz_tz,['(GMT+01:00) Amsterdam, Berlin','(GMT+03:30) Tehran','(GMT+04:00) Dubai','(GMT+00:00) London','(GMT+05:00) Karachi']))
+  +'<div class="wizBtns"><button class="wizBack" onclick="wizStep=0;renderWizard()">Back</button><button class="wizNext" onclick="collect();save();wizStep=2;renderWizard()">Next</button></div></div>';
+ }else if(wizStep===2){
+  h+='<div class="wizCard">'+steps;
+  if(!S.wiz_wan){
+   h+='<div class="wizErr"><span class="big">&#127760; &#10060; &#128225;</span><span>WAN port is down.</span><span>Please plug in the Internet line.</span></div>'
+   +'<div style="text-align:center;margin-bottom:10px"><button class="btnCancel" onclick="S.wiz_wan=true;save();renderWizard()">Connect WAN (simulation)</button></div>'
+   +'<div class="wizBtns"><button class="wizBack" onclick="wizStep=1;renderWizard()">Back</button><button class="wizNext" disabled>Next</button></div>';
+  }else{
+   h+='<div class="wizErr"><span class="big" style="color:#4caf50">&#127760; &#10003; &#128225;</span><span>WAN connected. PPPoE session established.</span></div>'
+   +'<div class="wizBtns"><button class="wizBack" onclick="wizStep=1;renderWizard()">Back</button><button class="wizNext" onclick="wizStep=3;renderWizard()">Next</button></div>';
+  }
+  h+='</div>';
+ }else{
+  h+='<div class="wizCard">'+steps+'<div class="grid2">'
+  +'<div>'+frow('2.4G WiFi',tog('wiz_24',S.wiz_24))+frow('WiFi Name',inp('wiz_ssid_24',S.wiz_ssid_24))+frow('WiFi Password',pw('wiz_pass_24','Zyxel@49C1'))
+  +'<div class="frow"><label>Strength</label><span class="strengthBar"><i style="width:40%"></i></span><span class="hint">medium</span></div></div>'
+  +'<div>'+frow('5G WiFi',tog('wiz_5',S.wiz_5))+frow('WiFi Name',inp('wiz_ssid_5',S.wiz_ssid_5))+frow('WiFi Password',pw('wiz_pass_5','Zyxel@49C1'))
+  +'<div class="frow"><label>Strength</label><span class="strengthBar"><i style="width:40%"></i></span><span class="hint">medium</span></div></div>'
+  +'</div><div class="wizBtns"><button class="wizBack" onclick="wizStep=2;renderWizard()">Back</button><button class="wizNext" onclick="collect();save();closeWizard();toast(\'Wizard completed — settings applied\')">Apply</button></div></div>';
+ }
+ o.innerHTML=h+'</div>';
+}
+
+/* ---------- password reset (first login) ---------- */
+function showPwReset(){
+ var o=document.getElementById('wizOverlay');
+ o.innerHTML='<div class="wizBox"><div class="wizCard" style="max-width:420px;margin:60px auto;text-align:center">'
+ +'<h2>Password Reset</h2>'
+ +'<div style="text-align:left">'+frow('New Password',pw('pr_new',''))+frow('Password',pw('pr_verify',''))+'</div>'
+ +'<p style="font-size:12px;color:#999;margin-top:10px">The password must contain at least one numeric character and one alphanumeric character.</p>'
+ +'<div style="margin-top:18px"><button class="btnApply" id="prBtn" disabled onclick="doPwReset()">Change password</button></div>'
+ +'<button class="wizSkip" onclick="S.pwResetDone=true;save();closeWizard()">Skip</button>'
+ +'</div></div>';
+ o.classList.remove('hidden');
+ o.querySelectorAll('input').forEach(function(el){el.addEventListener('input',function(){
+  var a=o.querySelector('[data-key=pr_new]').value,b=o.querySelector('[data-key=pr_verify]').value;
+  document.getElementById('prBtn').disabled=!(a&&b&&a===b&&/\d/.test(a)&&/[a-zA-Z]/.test(a));
+ })});
+}
+function doPwReset(){collect();S.pwResetDone=true;save();closeWizard();toast('Password changed')}
+
+/* ---------- render ---------- */
+function render(){
+ var key=cur.sub?cur.sec+'|'+cur.sub:cur.sec;
+ var fn=P[key];
+ var html=fn?fn():'<div class="emptyMsg">Page not found</div>';
+ document.getElementById('content').innerHTML=html;
+}
+
+/* ---------- login / boot ---------- */
+function doLogin(){
+ var u=document.getElementById('loginUser').value.trim();
+ var p=document.getElementById('loginPass').value;
+ if(u==='admin'&&p==='admin'){
+  S.logged=true;save();
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  render();
+  if(!S.pwResetDone)showPwReset();
+ }else{
+  document.getElementById('loginErr').textContent='Invalid user name or password.';
+ }
+}
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+document.getElementById('hambBtn').addEventListener('click',openMenu);
+document.getElementById('menuClose').addEventListener('click',closeMenu);
+document.getElementById('menuOverlay').addEventListener('click',function(e){if(e.target===this)closeMenu()});
+document.getElementById('qWizard').addEventListener('click',openWizard);
+document.getElementById('qTheme').addEventListener('click',function(){toast('Theme: Zyxel Gold (default)')});
+document.getElementById('qRestart').addEventListener('click',function(){closeMenu();doReboot()});
+document.getElementById('qLang').addEventListener('click',function(){toast('Language: English')});
+document.getElementById('qLogout').addEventListener('click',function(){
+ closeMenu();S.logged=false;save();
+ document.getElementById('appView').classList.add('hidden');
+ document.getElementById('loginView').classList.remove('hidden');
+ document.getElementById('loginPass').value='';
+});
+if(S.logged){
+ document.getElementById('loginView').classList.add('hidden');
+ document.getElementById('appView').classList.remove('hidden');
+ render();
+}
+
+</script>
+</body>
+</html>
