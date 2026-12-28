@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZyXEL PMG2005-T20B</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Tahoma,Arial,sans-serif;font-size:12px;background:#f0f0f0;color:#333}
+/* ---------- login ---------- */
+#loginView{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f0f0f0}
+.loginBox{width:420px;background:#fff;border:1px solid #999;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.loginHead{background:#4a7696;color:#fff;padding:8px 12px;font-weight:bold;font-size:13px}
+.loginBody{display:flex;padding:18px 16px;gap:16px;align-items:center}
+.gponLogo{width:86px;height:86px;border:3px solid #4a7696;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;color:#4a7696;font-size:17px;letter-spacing:1px;flex-shrink:0}
+.gponLogo span{display:block}
+.loginFields{flex:1}
+.loginFields label{display:block;color:#b45309;font-weight:bold;margin:6px 0 3px}
+.loginFields input{width:100%;padding:5px 6px;border:1px solid #aaa;font-size:12px}
+.loginFoot{background:#4a7696;padding:8px 12px;text-align:right}
+.loginFoot button{padding:4px 18px;margin-left:6px;border:1px solid #7a99b5;background:linear-gradient(#ddeeff,#bbccdd);cursor:pointer;font-size:12px}
+.loginFoot button:hover{background:linear-gradient(#eef6ff,#ccddeee)}
+.loginHint{padding:6px 12px;color:#777;font-size:11px;background:#fff}
+.loginErr{color:#c00;padding:0 12px 6px;font-size:11px;display:none;background:#fff}
+/* ---------- app frame ---------- */
+#appView{display:none;min-height:100vh;flex-direction:column}
+.topbar{background:#1f3a5f;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.zlogo{font-size:22px;font-weight:bold;font-style:italic;letter-spacing:1px}
+.zlogo em{color:#7fb3e0;font-style:italic}
+.modelTag{font-size:12px;color:#fff}
+.tabs{background:#2c5685;display:flex;flex-wrap:wrap}
+.tabs .tab{color:#fff;padding:8px 18px;cursor:pointer;font-size:12px;border-right:1px solid #1f3a5f}
+.tabs .tab:hover{background:#24486f}
+.tabs .tab.active{background:#162a45;font-weight:bold}
+.crumb{background:#e8f0f8;padding:5px 14px;color:#555;border-bottom:1px solid #ccc;font-size:11px}
+.crumb b{color:#b45309}
+.layout{display:flex;flex:1;align-items:stretch}
+.sidebar{width:200px;background:#e8f0f8;border-right:1px solid #ccc;padding:8px 0;flex-shrink:0}
+.sec{color:#d97706;font-weight:bold;padding:6px 10px;cursor:pointer;user-select:none}
+.sec .pm{display:inline-block;width:14px;color:#666;font-weight:normal}
+.sitem{padding:5px 10px 5px 26px;cursor:pointer;color:#333}
+.sitem:before{content:"\25B6";font-size:8px;color:#888;margin-right:6px}
+.sitem:hover{background:#dceafa}
+.sitem.active{background:#cce0f5;font-weight:bold}
+.main{flex:1;background:#fff;padding:16px 20px;min-width:0}
+.main h2{font-size:15px;color:#000;margin-bottom:10px}
+.main .desc{color:#555;margin-bottom:12px;line-height:1.6}
+.note{color:#b45309;margin:6px 0;line-height:1.5}
+table.ft{border-collapse:collapse;width:100%;max-width:760px;margin:8px 0}
+table.ft td,table.ft th{border:1px solid #ccc;padding:5px 8px;text-align:left;font-size:12px}
+table.ft th{background:#e6e6e6;font-weight:bold}
+table.ft td.lbl{background:#f7f7f7;font-weight:bold;width:280px}
+.frow{display:flex;align-items:center;margin:7px 0;max-width:760px}
+.frow label{width:280px;font-weight:bold;flex-shrink:0}
+.frow input[type=text],.frow input[type=password],.frow select{padding:4px 6px;border:1px solid #aaa;font-size:12px;min-width:220px}
+.frow input.hl{background:#cce0f5}
+.frow input[disabled]{background:#eee;color:#888}
+.rad{margin:5px 0 5px 20px}
+.rad label{font-weight:normal;margin-left:5px}
+.chk{margin:5px 0 5px 20px}
+.btn{padding:4px 16px;border:1px solid #7a99b5;background:linear-gradient(#ddeeff,#bbccdd);cursor:pointer;font-size:12px;margin:8px 6px 0 0}
+.btn:hover{background:linear-gradient(#eef6ff,#ccddee)}
+.subhead{font-weight:bold;color:#1f3a5f;margin:14px 0 6px;font-size:13px}
+.pingbox{background:#000;color:#0f0;font-family:Consolas,monospace;font-size:12px;padding:10px;white-space:pre-wrap;max-width:760px;min-height:40px;margin-top:10px;border:1px solid #555}
+.msg{color:#080;margin-top:8px;display:none}
+.footer{background:#1f3a5f;color:#cfe0f0;text-align:center;padding:8px;font-size:11px}
+.simnote{background:#fff8e1;border-bottom:1px solid #e0c060;color:#7a5b00;padding:5px 14px;font-size:11px;text-align:center}
+@media(max-width:760px){.layout{flex-direction:column}.sidebar{width:100%;border-right:none;border-bottom:1px solid #ccc}.frow{flex-direction:column;align-items:flex-start}.frow label{width:auto;margin-bottom:3px}.tabs .tab{padding:8px 10px}}
+</style>
+</head>
+<body>
+<div class="simnote">Training simulator — settings are stored in your browser only and do not affect a real device.</div>
+
+<div id="loginView">
+  <div class="loginBox">
+    <div class="loginHead">HGU Login</div>
+    <div class="loginBody">
+      <div class="gponLogo"><span>GPON</span><span>HGU</span></div>
+      <div class="loginFields">
+        <label>Username</label>
+        <input type="text" id="loginUser" value="admin">
+        <label>Password</label>
+        <input type="password" id="loginPass">
+      </div>
+    </div>
+    <div class="loginErr" id="loginErr">Invalid username or password.</div>
+    <div class="loginHint">192.168.1.1 &nbsp;|&nbsp; admin / 1234</div>
+    <div class="loginFoot">
+      <button id="loginBtn">Login</button>
+      <button id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="appView">
+  <div class="topbar">
+    <div class="zlogo">Zy<em>X</em>EL</div>
+    <div class="modelTag">Model:GPON &gt;&gt;</div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="crumb" id="crumb"></div>
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="content"></div>
+  </div>
+  <div class="footer">powered by FARDKIA</div>
+</div>
+
+<script>
+'use strict';
+/* ================= state ================= */
+var LS='pmg2005sim';
+function defaults(){return{
+ wan:{up:'GPON',conn:'1_TR069_INTERNET_R_VID_',mode:'Route',ipmode:'IPv4',assign:'PPPoE',noagent:1,proxy:0,hybrid:0,mtu:'1400',nat:1,vlan:0,user:'20********',pass:'1234',svcname:'',dial:'Automatic Connection',svcmode:'TR069_INTERNET'},
+ lan:{ip:'192.168.1.1',mask:'255.255.255.0',loop:1,dhcp:1,start:'192.168.1.10',end:'192.168.1.200',dur:'One Day',dns:'Auto',pdns:'N/A',sdns:'N/A',relay:0,reserved:[]},
+ acl:{HTTP:{lan:1,lp:'80',wan:1,wp:'80'},TELNET:{lan:0,lp:'23',wan:0,wp:'23'},SSH:{lan:0,lp:'22',wan:0,wp:'22'},FTP:{lan:0,lp:'21',wan:0,wp:'21'},TFTP:{lan:0,lp:'69',wan:0,wp:'69'},ICMP:{lan:1,lp:'',wan:0,wp:''}},
+ tr069:{inform:1,interval:'3600',url:'http://tr069-delsa.net:9675',user:'hgw',pass:'hgw',auth:1,cruser:'itms',crpass:'itms'},
+ sntp:{en:1,s1:'pool.ntp.org',s2:'time.nist.gov',tz:'GMT+03:30 Tehran'},
+ ddns:{en:0,provider:'dyndns.org',host:'',user:'',pass:''},
+ upnp:{en:1},
+ dmz:{en:0,ip:''},
+ voip:{en:1,proxy:'voice.shatel.ir',port:'5060',num:'',user:'',pass:''},
+ samba:{en:0,name:'HGU_SHARE'},
+ account:'user',newpass:'',confpass:'',
+ ping:{iface:'1_TR069_R_VID_/ppp0.1',dest:'yahoo.com'},
+ tracert:{iface:'1_TR069_R_VID_/ppp0.1',dest:'yahoo.com'}
+};}
+var S=load();
+function load(){try{var r=localStorage.getItem(LS);if(r){var d=defaults(),o=JSON.parse(r);for(var k in d){if(o[k]!==undefined)d[k]=o[k];}return d;}}catch(e){}return defaults();}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+/* ================= helpers ================= */
+function inp(key,val,hl,dis){return '<input type="text" data-key="'+key+'" value="'+esc(val)+'"'+(hl?' class="hl"':'')+(dis?' disabled':'')+'>';}
+function pass(key,val){return '<input type="password" data-key="'+key+'" value="'+esc(val)+'">';}
+function sel(key,val,opts){var h='<select data-key="'+key+'">';opts.forEach(function(o){h+='<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>';});return h+'</select>';}
+function rad(key,val,opts){var h='';opts.forEach(function(o){var v=o[0],t=o[1];h+='<div class="rad"><input type="radio" name="'+key+'" data-key="'+key+'" value="'+esc(v)+'"'+(String(val)===String(v)?' checked':'')+' id="'+key+'_'+esc(v)+'"><label for="'+key+'_'+esc(v)+'">'+esc(t)+'</label></div>';});return h;}
+function chk(key,val,label){return '<div class="chk"><input type="checkbox" data-key="'+key+'"'+(val?' checked':'')+' id="c_'+key+'"><label for="c_'+key+'"> '+esc(label)+'</label></div>';}
+function row(label,field){return '<div class="frow"><label>'+esc(label)+'</label>'+field+'</div>';}
+function kv(label,val){return '<tr><td class="lbl">'+esc(label)+'</td><td>'+esc(val)+'</td></tr>';}
+function btn(label,act){return '<button class="btn" onclick="'+act+'">'+esc(label)+'</button>';}
+function collect(){document.querySelectorAll('[data-key]').forEach(function(el){var k=el.getAttribute('data-key');var parts=k.split('.');var o=S;for(var i=0;i<parts.length-1;i++){o=o[parts[i]];}var last=parts[parts.length-1];if(el.type==='checkbox')o[last]=el.checked?1:0;else if(el.type==='radio'){if(el.checked)o[last]=el.value;}else o[last]=el.value;});save();}
+function flash(id){var m=document.getElementById(id||'msg');if(m){m.style.display='block';setTimeout(function(){m.style.display='none';},2500);}}
+var MSG='<div class="msg" id="msg">Configuration has been saved successfully.</div>';
+/* ================= navigation model ================= */
+var TABS=['Status','Network','Security','Application','Management','Diagnosis','Help'];
+var SIDE={
+ 'Status':[['Device Info',['Device Basic Info']],['WAN Info',['IPv4 Info','IPv6 Info','GPON Info']],['LAN Info',['LAN Info']],['Remote Info',['Remote Info']]],
+ 'Network':[['WAN',['WAN Connection']],['LAN',['IPv4 Setup','IPv6 Setup']],['TR069',['ACS server']],['SNTP',['SNTP']],['Route',['Static Route']]],
+ 'Security':[['Firewall',['Access Control List']]],
+ 'Application':[['Service',['DDNS','UPnP','DMZ','VOIP','File Sharing']]],
+ 'Management':[['User Info',['User Info']],['Device',['Device Restart','Upgrade Software','Backup Settings','Restore Settings','Reset Default','SN']],['Log File',['Log File']]],
+ 'Diagnosis':[['Network Diagnosis',['Line Test','Ping Test','Tracert Test','Inform Test']]],
+ 'Help':[['Help',['About']]]
+};
+var curTab='Status',curItem='Device Basic Info',openSec={};
+function tabs(){var h='<div class="tab'+(curTab==='Home'?' active':'')+'" onclick="goHome()">&#8962;</div>';TABS.forEach(function(t){h+='<div class="tab'+(t===curTab?' active':'')+'" onclick="navTab(\''+t+'\')">'+t+'</div>';});document.getElementById('tabs').innerHTML=h;}
+function navTab(t){curTab=t;var first=SIDE[t][0];openSec[first[0]]=1;curItem=first[1][0];render();}
+function goHome(){curTab='Status';openSec['Device Info']=1;curItem='Device Basic Info';render();}
+function nav(item){curItem=item;render();}
+function toggleSec(s){openSec[s]=openSec[s]?0:1;render();}
+function sidebar(){var h='';SIDE[curTab].forEach(function(sec){var name=sec[0],items=sec[1];var op=openSec[name];h+='<div class="sec" onclick="toggleSec(\''+name+'\')"><span class="pm">'+(op?'-':'+')+'</span>'+name+'</div>';if(op){items.forEach(function(it){h+='<div class="sitem'+(it===curItem?' active':'')+'" onclick="nav(\''+it+'\')">'+it+'</div>';});}});document.getElementById('sidebar').innerHTML=h;}
+function crumb(){document.getElementById('crumb').innerHTML='<b>'+curTab+'</b> &gt;&gt; '+curItem;}
+/* ================= pages ================= */
+var P={};
+P['Status|Device Basic Info']=function(){return '<h2>Device Basic Info</h2><table class="ft">'+kv('Device Type:','PMG2005-T20B')+kv('Device ID:','8C5973-PMG2005-T20B')+kv('Hardware Version:','PMG2005-T20B')+kv('Software Version:','V1.00(ABJL.0)C0')+'</table>';};
+P['Status|IPv4 Info']=function(){return '<h2>WAN IPv4 Info</h2><table class="ft"><tr><th>Connection</th><th>Status</th><th>IP Address</th><th>Gateway</th><th>DNS</th></tr><tr><td>1_TR069_INTERNET_R_VID_</td><td>Connected</td><td>10.118.32.77</td><td>10.118.32.1</td><td>5.160.0.8 / 5.160.0.9</td></tr></table>';};
+P['Status|IPv6 Info']=function(){return '<h2>WAN IPv6 Info</h2><table class="ft"><tr><th>Connection</th><th>Status</th><th>IPv6 Address</th></tr><tr><td>1_TR069_INTERNET_R_VID_</td><td>Disabled</td><td>N/A</td></tr></table>';};
+P['Status|GPON Info']=function(){return '<h2>GPON Info</h2><div class="subhead">Basic Information</div><table class="ft">'+kv('GPON Link Status:','O1 INITIAL')+'</table><div class="subhead">Senior Information</div><table class="ft">'+kv('Upstream FEC:','Disable')+kv('Downstream FEC:','Disable')+kv('Encryption Mode:','Disable')+'</table><div class="subhead">Optical Module Info</div><table class="ft">'+kv('Temperature(1/256 C):','10700(41.80C)')+kv('Voltage(100uV):','32699(3.27V)')+kv('Current(2uA):','0(0.00mA)')+kv('Transmitting Optical Power(0.1uW):','0(0.00dbm)')+kv('Receiving Optical Power(0.1uW):','0(0.00dbm)')+'</table><div class="subhead">The Package of Receive and Transmit</div><table class="ft"><tr><th colspan="3">Receive</th></tr><tr><th>Interface</th><th>GPON</th><th>OMCI</th></tr><tr><td>Bytes</td><td>0</td><td>0</td></tr><tr><td>Packets</td><td>0</td><td>0</td></tr><tr><td>The Lost Frames</td><td>0</td><td>0</td></tr></table><table class="ft"><tr><th colspan="3">Transmit</th></tr><tr><th>Interface</th><th>GPON</th><th>OMCI</th></tr><tr><td>Bytes</td><td>0</td><td>0</td></tr><tr><td>Packets</td><td>0</td><td>0</td></tr><tr><td>The Lost Frames</td><td>9</td><td>0</td></tr></table>';};
+P['Status|LAN Info']=function(){return '<h2>LAN Info</h2><table class="ft">'+kv('IP Address:','192.168.1.1')+kv('Subnet Mask:','255.255.255.0')+kv('DHCP Server:','Enable')+kv('DHCP Range:','192.168.1.10 - 192.168.1.200')+'</table><div class="subhead">LAN Ports</div><table class="ft"><tr><th>Port</th><th>Status</th><th>Speed</th></tr><tr><td>LAN</td><td>Up</td><td>1000M/Full</td></tr></table>';};
+P['Status|Remote Info']=function(){return '<h2>Remote Info</h2><table class="ft">'+kv('ACS URL:','http://tr069-delsa.net:9675')+kv('Inform:','Enable')+kv('Inform Interval:','3600')+kv('Connection Request:','Authenticated')+'</table>';};
+P['Network|WAN Connection']=function(){var w=S.wan;return '<h2>WAN Connection Settings</h2>'+
+ row('Upstream Method:',sel('wan.up',w.up,['GPON']))+
+ row('Connected Name:',sel('wan.conn',w.conn,['1_TR069_INTERNET_R_VID_']))+
+ row('Mode:',sel('wan.mode',w.mode,['Route','Bridge']))+
+ row('IP Mode:',sel('wan.ipmode',w.ipmode,['IPv4','IPv4/IPv6']))+
+ rad('wan.assign',w.assign,[['DHCP','Get an IP Address from ISP'],['Static','Config a static IP Address by ISP'],['PPPoE','Please select this item if ISP use PPPOE']])+
+ chk('wan.noagent',w.noagent,'Disable PPPOE Agent or PPPOE Hybrid Model of Route and Bridge')+
+ chk('wan.proxy',w.proxy,'Enable PPPOE Proxy')+
+ '<div class="note" style="margin-left:20px">Note: Please Bind Port and This configuration of WAN need to restart the device!</div>'+
+ chk('wan.hybrid',w.hybrid,'PPPoE Hybrid Model of Route and Bridge')+
+ row('MTU:',inp('wan.mtu',w.mtu,1))+
+ chk('wan.nat',w.nat,'NAT')+
+ chk('wan.vlan',w.vlan,'Enable VLAN')+
+ row('Username:',inp('wan.user',w.user))+
+ row('Password:',pass('wan.pass',w.pass))+
+ row('Service Name:',inp('wan.svcname',w.svcname))+
+ row('Dial Mode:',sel('wan.dial',w.dial,['Automatic Connection','Dial On Demand','Manual Connection']))+
+ row('Service Mode:',sel('wan.svcmode',w.svcmode,['TR069_INTERNET','INTERNET','TR069','VOIP_INTERNET']))+
+ btn('Save/Apply','collect();flash()')+btn('Delete','delWan()')+MSG;};
+P['Network|IPv4 Setup']=function(){var l=S.lan;var h='<h2>LAN IPv4 Settings</h2><div class="desc">Configure Router IP address and subnet mask interface for LAN. \'Save/Apply\' button to save the configuration.</div>'+
+ row('IP Address:',inp('lan.ip',l.ip))+
+ row('Subnet Mask:',inp('lan.mask',l.mask))+
+ rad('lan.loop',l.loop,[[0,'Disable Loopback-Detection Control'],[1,'Enable Loopback-Detection Control']])+
+ rad('lan.dhcp',l.dhcp,[[0,'Disable DHCP Server'],[1,'Enable DHCP Server']])+
+ row('PC Start Address:',inp('lan.start',l.start))+
+ row('PC End Address:',inp('lan.end',l.end))+
+ row('Duration:',sel('lan.dur',l.dur,['One Hour','One Day','One Week','Forever']))+
+ row('DNS Server:',sel('lan.dns',l.dns,['Auto','Manual']))+
+ row('Primary DNS IP:',inp('lan.pdns',l.pdns,0,1))+
+ row('Secondary DNS IP:',inp('lan.sdns',l.sdns,0,1))+
+ '<div class="rad"><input type="radio" name="lan.relay" data-key="lan.relay" value="1"'+(l.relay?' checked':'')+' id="lanrelay"><label for="lanrelay">Enable DHCP Server Relay</label></div>'+
+ btn('Save/Apply','collect();flash()')+MSG+
+ '<div class="subhead">Reserved IP Address</div><div class="desc">Select \'Add\' or \'Delete\' to configure reserved IP address list. Note: Maximum 10 reserved IP address and special MAC.</div>'+
+ '<table class="ft"><tr><th>MAC Address</th><th>IP Address</th><th>Delete</th></tr>';
+ l.reserved.forEach(function(r,i){h+='<tr><td>'+esc(r.mac)+'</td><td>'+esc(r.ip)+'</td><td><input type="checkbox" id="res'+i+'"></td></tr>';});
+ h+='</table>'+btn('Add','addRes()')+btn('Delete','delRes()');return h;};
+P['Network|IPv6 Setup']=function(){return '<h2>LAN IPv6 Settings</h2><div class="desc">IPv6 LAN configuration.</div>'+rad('lan6en',0,[[0,'Disable'],[1,'Enable']])+btn('Save/Apply','flash()')+MSG;};
+P['Network|ACS server']=function(){var t=S.tr069;return '<h2>TR-069 Client-Configuration</h2><div class="desc">WAN Management Protocol (TR-069) allows a Auto-Configuration Server (ACS) to perform auto-configuration, provision, collection and diagnostics to this device.<br>Select the desired values and click \'Save/Apply\' to configure the TR-069 client options.</div>'+
+ '<div class="frow"><label>Inform:</label></div>'+rad('tr069.inform',t.inform,[[0,'Disable'],[1,'Enable']])+
+ row('Safety Link:','<button class="btn" style="margin:0" onclick="flash()">Load Certification</button>')+
+ row('Inform Interval:',inp('tr069.interval',t.interval))+
+ row('ACS URL:',inp('tr069.url',t.url))+
+ row('ACS Username:',inp('tr069.user',t.user))+
+ row('ACS password:',pass('tr069.pass',t.pass))+
+ chk('tr069.auth',t.auth,'Connection Request Authentication:')+
+ row('Connection Request User Name:',inp('tr069.cruser',t.cruser))+
+ row('Connection Request Password:',pass('tr069.crpass',t.crpass))+
+ btn('Save/Apply','collect();flash()')+MSG;};
+P['Network|SNTP']=function(){var s=S.sntp;return '<h2>SNTP Settings</h2><div class="desc">Time synchronization with Internet time servers.</div>'+
+ rad('sntp.en',s.en,[[0,'Disable'],[1,'Enable']])+
+ row('First NTP Time Server:',inp('sntp.s1',s.s1))+
+ row('Second NTP Time Server:',inp('sntp.s2',s.s2))+
+ row('Time Zone:',sel('sntp.tz',s.tz,['GMT+03:30 Tehran','GMT+00:00','GMT+04:00']))+
+ btn('Save/Apply','collect();flash()')+MSG;};
+P['Network|Static Route']=function(){return '<h2>Static Route</h2><div class="desc">Add static routing entries.</div><table class="ft"><tr><th>Destination</th><th>Subnet Mask</th><th>Gateway</th><th>Interface</th><th>Delete</th></tr></table>'+btn('Add','flash()')+btn('Save/Apply','collect();flash()')+MSG;};
+P['Security|Access Control List']=function(){var h='<h2>Service Access Control</h2><div class="desc">List of service access control,enable or disable the current service.</div><table class="ft"><tr><th>Service</th><th>LAN</th><th>Port</th><th>WAN</th><th>Port</th></tr>';
+ ['HTTP','TELNET','SSH','FTP','TFTP','ICMP'].forEach(function(s){var a=S.acl[s];h+='<tr><td>'+s+'</td><td><input type="checkbox" data-key="acl.'+s+'.lan"'+(a.lan?' checked':'')+'> Enable</td><td>'+(a.lp?'<input type="text" data-key="acl.'+s+'.lp" value="'+esc(a.lp)+'" style="width:60px">':'')+'</td><td><input type="checkbox" data-key="acl.'+s+'.wan"'+(a.wan?' checked':'')+'> Enable</td><td>'+(a.wp!==''?'<input type="text" data-key="acl.'+s+'.wp" value="'+esc(a.wp)+'" style="width:60px">':'')+'</td></tr>';});
+ h+='</table>'+btn('Save/Apply','collect();flash()')+MSG;return h;};
+P['Application|DDNS']=function(){var d=S.ddns;return '<h2>DDNS Configuration</h2><div class="desc">Dynamic DNS lets you reach this device with a fixed host name.</div>'+
+ rad('ddns.en',d.en,[[0,'Disable'],[1,'Enable']])+
+ row('DDNS Provider:',sel('ddns.provider',d.provider,['dyndns.org','no-ip.com','tzo.com']))+
+ row('Host Name:',inp('ddns.host',d.host))+
+ row('Username:',inp('ddns.user',d.user))+
+ row('Password:',pass('ddns.pass',d.pass))+
+ btn('Save/Apply','collect();flash()')+MSG;};
+P['Application|UPnP']=function(){return '<h2>UPnP Configuration</h2><div class="desc">Universal Plug and Play allows devices to open ports automatically.</div>'+rad('upnp.en',S.upnp.en,[[0,'Disable'],[1,'Enable']])+btn('Save/Apply','collect();flash()')+MSG;};
+P['Application|DMZ']=function(){return '<h2>DMZ Host</h2><div class="desc">Expose one LAN host to the WAN side.</div>'+rad('dmz.en',S.dmz.en,[[0,'Disable'],[1,'Enable']])+row('DMZ Host IP Address:',inp('dmz.ip',S.dmz.ip))+btn('Save/Apply','collect();flash()')+MSG+
+ '<div class="note">Note: This ONT model does not support Port Forwarding.</div>';};
+P['Application|VOIP']=function(){var v=S.voip;return '<h2>VOIP Configuration</h2>'+
+ rad('voip.en',v.en,[[0,'Disable'],[1,'Enable']])+
+ row('SIP Proxy Server:',inp('voip.proxy',v.proxy))+
+ row('SIP Proxy Port:',inp('voip.port',v.port))+
+ row('Phone Number:',inp('voip.num',v.num))+
+ row('SIP Username:',inp('voip.user',v.user))+
+ row('SIP Password:',pass('voip.pass',v.pass))+
+ btn('Save/Apply','collect();flash()')+MSG;};
+P['Application|File Sharing']=function(){return '<h2>File Sharing (Samba)</h2>'+rad('samba.en',S.samba.en,[[0,'Disable'],[1,'Enable']])+row('Share Name:',inp('samba.name',S.samba.name))+btn('Save/Apply','collect();flash()')+MSG;};
+P['Management|User Info']=function(){return '<h2>User Accounts Settings</h2><div class="desc">Access to your Router is controlled through two user accounts: admin and user.<br>The user name "admin" has unrestricted access to change and view configuration of your Broadband Router.<br>The user name "user" can access the Broadband Router, view configuration settings and statistics.<br>Note:Use the fields below to enter up to 16 characters and click "Save/Apply" to change or create passwords, and Password cannot contain a space.</div>'+
+ rad('account',S.account,[['user','Modify Password of user account'],['admin','Modify Password of admin account']])+
+ row('User Name:','<input type="text" id="acctName" value="'+esc(S.account)+'" readonly>')+
+ row('New Password:',pass('newpass',''))+
+ row('Confirm Password:',pass('confpass',''))+
+ btn('Save/Apply','savePass()')+MSG;};
+P['Management|Device Restart']=function(){return '<div class="desc" style="text-align:center;font-weight:bold;margin-top:30px">Click the button to reboot the router.</div><div style="text-align:center">'+btn('Restart','doRestart()')+'</div><div class="msg" id="msg" style="text-align:center">The router is restarting...</div>';};
+P['Management|Upgrade Software']=function(){return '<h2>Upgrade Software</h2><div class="note">Note: No further firmware upgrade will be provided by ZYXEL for this model.</div><div class="desc">Select the firmware file and click Upgrade.</div><div class="frow"><label>Firmware File:</label><input type="file"></div>'+btn('Upgrade Software','flash()')+MSG;};
+P['Management|Backup Settings']=function(){return '<h2>Backup Settings</h2><div class="desc">Save the current configuration to a file.</div>'+btn('Backup Settings','doBackup()');};
+P['Management|Restore Settings']=function(){return '<h2>Restore Settings</h2><div class="desc">Restore configuration from a saved file.</div><div class="frow"><label>Configuration File:</label><input type="file"></div>'+btn('Restore Settings','flash()')+MSG;};
+P['Management|Reset Default']=function(){return '<h2>Reset Default</h2><div class="desc">Restore the device to factory default settings.</div>'+btn('Reset Default','doReset()');};
+P['Management|SN']=function(){return '<h2>SN</h2><table class="ft">'+kv('GPON Serial Number:','8C5973-PMG2005-T20B')+kv('Device ID:','8C5973-PMG2005-T20B')+'</table>';};
+P['Management|Log File']=function(){return '<h2>Log File</h2><table class="ft"><tr><th>Time</th><th>Level</th><th>Message</th></tr><tr><td>2026-01-05 10:12:03</td><td>Info</td><td>WAN connection 1_TR069_INTERNET_R_VID_ up</td></tr><tr><td>2026-01-05 10:11:58</td><td>Info</td><td>PPPoE session established</td></tr><tr><td>2026-01-05 10:11:40</td><td>Info</td><td>GPON link up</td></tr></table>'+btn('Refresh','render()')+btn('Clear Log','flash()')+MSG;};
+P['Diagnosis|Line Test']=function(){return '<h2>Line Test</h2><div class="desc">Test the GPON line and WAN connection.</div>'+btn('Start','lineTest()')+'<div class="pingbox" id="lineOut"></div>';};
+P['Diagnosis|Ping Test']=function(){return '<h2>Ping Test</h2>'+
+ row('Interface:',sel('ping.iface',S.ping.iface,['1_TR069_R_VID_/ppp0.1','br0','eth0']))+
+ row('Destination IP address or Host Name:',inp('ping.dest',S.ping.dest)+' '+btn('Start','doPing()'))+
+ '<div class="subhead">The Result Info:</div><div class="pingbox" id="pingOut"></div>';};
+P['Diagnosis|Tracert Test']=function(){return '<h2>Tracert Test</h2>'+
+ row('Interface:',sel('tracert.iface',S.tracert.iface,['1_TR069_R_VID_/ppp0.1','br0','eth0']))+
+ row('Destination IP address or Host Name:',inp('tracert.dest',S.tracert.dest)+' '+btn('Start','doTrace()'))+
+ '<div class="subhead">The Result Info:</div><div class="pingbox" id="traceOut"></div>';};
+P['Diagnosis|Inform Test']=function(){return '<h2>Inform Test</h2><div class="desc">Send an immediate TR-069 Inform to the ACS.</div>'+btn('Start','informTest()')+'<div class="pingbox" id="informOut"></div>';};
+P['Help|About']=function(){return '<h2>About</h2><table class="ft">'+kv('Model:','PMG2005-T20B')+kv('Software Version:','V1.00(ABJL.0)C0')+kv('Console:','192.168.1.1')+kv('Default account:','admin / 1234')+'</table><div class="note">This ONT model does not support Port Forwarding. No further upgrade will be provided by ZYXEL for this model.</div>';};
+/* ================= actions ================= */
+function delWan(){if(confirm('Delete this WAN connection?')){flash();}}
+function addRes(){var mac=prompt('MAC Address (e.g. 00:11:22:33:44:55):');if(!mac)return;var ip=prompt('IP Address (e.g. 192.168.1.50):');if(!ip)return;if(S.lan.reserved.length>=10){alert('Maximum 10 reserved IP address.');return;}S.lan.reserved.push({mac:mac,ip:ip});save();render();}
+function delRes(){var keep=[];S.lan.reserved.forEach(function(r,i){var c=document.getElementById('res'+i);if(!(c&&c.checked))keep.push(r);});S.lan.reserved=keep;save();render();}
+function savePass(){collect();var a=document.querySelector('input[name=account]:checked');var acct=a?a.value:'user';var np=S.newpass,cp=S.confpass;if(!np){alert('Enter a new password.');return;}if(np.indexOf(' ')>=0){alert('Password cannot contain a space.');return;}if(np.length>16){alert('Maximum 16 characters.');return;}if(np!==cp){alert('Passwords do not match.');return;}S.account=acct;S.newpass='';S.confpass='';save();render();flash();}
+function doRestart(){flash();setTimeout(function(){goHome();},1800);}
+function doReset(){if(confirm('Restore factory default settings?')){S=defaults();save();render();flash();}}
+function doBackup(){var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pmg2005-config.json';a.click();}
+function lineTest(){var o=document.getElementById('lineOut');o.textContent='Testing GPON line...\n';setTimeout(function(){o.textContent+='GPON Link Status: O1 INITIAL\nWAN Connection: Connected\nPPPoE: Session established\nLine test completed.';},900);}
+function doPing(){collect();var o=document.getElementById('pingOut');var dest=S.ping.dest||'yahoo.com';var ip='98.137.11.163';o.textContent='ping to '+dest+' ,interface = ppp0.1 ['+ip+']\n**********\nPING '+ip+' ('+ip+'): 56 data bytes\n';var seq=0;var times=[];var t=setInterval(function(){var ms=(270+Math.random()*5).toFixed(1);times.push(parseFloat(ms));o.textContent+='56 bytes from '+ip+': icmp_seq='+seq+' ttl=44 time='+ms+' ms\n';seq++;if(seq>=5){clearInterval(t);var mn=Math.min.apply(null,times).toFixed(1),mx=Math.max.apply(null,times).toFixed(1),av=(times.reduce(function(a,b){return a+b;},0)/times.length).toFixed(1);o.textContent+='--- '+ip+' ping statistics ---\n5 packets transmitted, 5 packets received, 0% packet loss\nround-trip min/avg/max = '+mn+'/'+av+'/'+mx+' ms';}},450);}
+function doTrace(){collect();var o=document.getElementById('traceOut');var dest=S.tracert.dest||'yahoo.com';o.textContent='traceroute to '+dest+' (98.137.11.163), 30 hops max\n';var hop=1;var t=setInterval(function(){o.textContent+=hop+'  '+(hop===1?'192.168.1.1':'10.118.'+hop+'.1')+'  '+(2+hop*3+Math.random()*4).toFixed(1)+' ms\n';hop++;if(hop>6){clearInterval(t);o.textContent+='7  98.137.11.163  272.4 ms\nTrace complete.';}},400);}
+function informTest(){var o=document.getElementById('informOut');o.textContent='Sending TR-069 Inform to http://tr069-delsa.net:9675 ...\n';setTimeout(function(){o.textContent+='Inform sent.\nACS response: 200 OK\nConnection request acknowledged.';},900);}
+/* ================= render / login ================= */
+function render(){tabs();crumb();sidebar();var f=P[curTab+'|'+curItem];document.getElementById('content').innerHTML=f?f():'<h2>'+curItem+'</h2>';var an=document.getElementById('acctName');if(an){var a=document.querySelector('input[name=account]:checked');if(a)an.value=a.value;document.querySelectorAll('input[name=account]').forEach(function(r){r.addEventListener('change',function(){an.value=r.value;});});}}
+function doLogin(){var u=document.getElementById('loginUser').value.trim();var p=document.getElementById('loginPass').value;var ok=(u==='admin'&&p==='1234')||(u==='user'&&p==='user');if(!ok){document.getElementById('loginErr').style.display='block';return;}document.getElementById('loginErr').style.display='none';document.getElementById('loginView').style.display='none';document.getElementById('appView').style.display='flex';openSec['Device Info']=1;render();}
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('cancelBtn').addEventListener('click',function(){document.getElementById('loginPass').value='';});
+document.getElementById('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+</script>
+</body>
+</html>
